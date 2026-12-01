@@ -98,7 +98,7 @@ src = resub(src, r"const EXT_TITLES=new Set\(\[.*?\]\);", "const EXT_TITLES=new 
 src = rep(src, "const LAYERS=['精','基','待'];", "const LAYERS=[];")
 src = resub(src, r"const UMIN = \{.*?\};", "const UMIN = {'PDF':[5,3],'一':[5,3],'二':[5,3],'三':[15,10],'四':[10,6],'五':[5,3],'八':[2,2],'包':[2,1]};")
 src = resub(src, r"const UCOL = \{.*?\};", "const UCOL = {'PDF':'#475569','一':'#0f766e','二':'#0f766e','三':'#a5520b','四':'#1d4ed8','五':'#1d4ed8','八':'#475569','包':'#475569','庫':'#475569','附錄':'#475569'};")
-src = resub(src, r"const UICO = \{.*?\};", "const UICO = {'PDF':'📖','一':'','二':'💬','三':'💬','四':'🖥','五':'','八':'💬','包':'✅'};")
+src = resub(src, r"const UICO = \{.*?\};", "const UICO = {'PDF':'📖','一':'','二':'','三':'','四':'🖥','五':'','八':'','包':'✅'};")
 src = rep(src, "const DEF_ORDER=['序','一','三','四','六','七','八','包'];", "const DEF_ORDER=['PDF','一','二','三','四','五','八','包'];")
 a = src.index('/*@@XBANK@@*/const XBANK='); b = src.index('\nconst XIDX', a)
 src = src[:a] + '/*@@XBANK@@*/const XBANK=[];\n' + src[b:]
@@ -109,7 +109,7 @@ a = src.index("  const nq=on('六')"); b = src.index("  if(typeof document!=='un
 src = src[:a] + """  const st=[];
   if(on('PDF')) st.push(['book','原始手冊','先翻原本']);
   if(on('一')||on('二')) st.push(['paper','模組分析','定位・亮點']);
-  if(on('三')) st.push(['think','8 個缺口','先猜再看']);
+  if(on('三')) st.push(['think','8 個缺口','學生困惑']);
   if(on('四')||on('五')) st.push(['phone','課程網頁','上課怎麼用']);
   else if(on('包')) st.push(['card','帶走','回班上用']);
 """ + src[b:]
@@ -119,7 +119,7 @@ src = rep(src, '<span class="ip-tag">共讀與分析</span><span class="ip-say">
 src = rep(src, '<span>一條線</span><i>命題趨勢</i><em>›</em><i>迷思概念</i><em>›</em><i>非選作答</i>',
           '<span>一條線</span><i>原始手冊</i><em>›</em><i>模組分析</i><em>›</em><i>課程網頁</i>')
 src = resub(src, r"const META = \{k:CFG\.對象\+'研習', p:'.*?',\n  facts:\[.*?\]\};",
-            "const META = {k:CFG.對象+'研習', p:'七年級補強課程模組「二元一次聯立方程式的幾何意義」：先看<b>原始手冊</b>，再看<b>處理得好的地方</b>、<b>還沒處理到的缺口</b>，最後打開<b>新的課程網頁</b>。',\n  facts:[['手冊','37 頁','原始 PDF'],['缺口','8 個','先猜再看'],['網頁','35 關','前後測回傳']]};", re.S)
+            "const META = {k:CFG.對象+'研習', p:'七年級補強課程模組「二元一次聯立方程式的幾何意義」：先看<b>原始手冊</b>，再看<b>處理得好的地方</b>、<b>還沒處理到的缺口</b>，最後打開<b>新的課程網頁</b>。',\n  facts:[['手冊','37 頁','原始 PDF'],['缺口','8 個','學生困惑與結論'],['網頁','35 關','前後測回傳']]};", re.S)
 
 # ---- 封面、流程、書末、封底 ----
 src = rep(src, '<div class="k">115 會考數學・臺南市分析研習${ED()}<br>從命題趨勢、迷思概念到非選作答</div>',
@@ -180,9 +180,11 @@ src = rep(src, "'會考分析研習<b>講'+'師版</b>','會考分析研習<b>'+
 src = rep(src, "'排課牌組：拖曳換順序、收起、從題庫加題（R）'", "'排課牌組：拖曳換順序、收起、加入備用牌（R）'")
 src = rep(src, "case 'slide': body = `<div class=\"nqslide\">", "case 'slide': if(p.full) return `<div class=\"xfull nqfull\"><img src=\"${NQ[p.src-1]}\" alt=\"${esc(p.title)}\" data-nqzoom=\"${p.src}\"></div>`; body = `<div class=\"nqslide\">")
 src = rep(src, "const stuHide = p=> VIS_OV[p.id]!=null ? !!VIS_OV[p.id] : !!p.rev;", "const stuHide = p=> VIS_OV[p.id]!=null ? !!VIS_OV[p.id] : false;   /* 線上課：揭曉頁預設不遮（講師仍可在 👁 分享版逐頁設定） */")
-src = rep(src, "${step(3,'phone','手機作答','同一個連結','var(--chalk)')}", "${step(3,'phone','聊天室','打出猜測','var(--chalk)')}")
-src = rep(src, '<span>📱 手機互動</span>', '<span>💬 聊天室回答</span>')
-src = src.replace('🤔 先猜　📱 手機作答　💡 看揭曉', '🤔 先猜　💬 聊天室回答　💡 看揭曉')
+src = rep(src, "${step(2,'think','先猜','先想一想','var(--chalk)')}", "${step(2,'think','學生困惑','先想一想','var(--chalk)')}")
+src = rep(src, "${step(3,'phone','手機作答','同一個連結','var(--chalk)')}", "${step(3,'bulb','想一想','再翻下一頁','var(--chalk)')}")
+src = rep(src, "p.ask?'<span class=\"mk ask\">🤔 先猜</span>'", "p.ask?''")
+src = rep(src, '<span>📱 手機互動</span>', '')
+src = src.replace('🤔 先猜　📱 手機作答　💡 看揭曉', '🤔 學生困惑　💡 看揭曉')
 art = open(OUT + 'cover_art.svg').read()
 src = resub(src, r'function coverArt\(\)\{ return `<svg class="cov0-art".*?</svg>`; \}',
   'function coverArt(){ return `<svg class="cov0-art" viewBox="0 290 600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + art + '</svg>`; }')

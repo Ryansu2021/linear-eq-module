@@ -690,7 +690,7 @@ const UNITS = [
  ['原始手冊','補強課程模組（原始 PDF）','手冊 37 頁','原始手冊','國民中學補強課程模組教學資源手冊・七年級','PDF'],
  ['01 定位','模組在做什麼','約 5 分','一、模組分析','定位・六節課・六個迷思','一'],
  ['02 亮點','處理得好的地方','約 5 分','','黑白子・拿掉棋子・先看到再命名','二'],
- ['03 缺口','還沒處理到的地方','約 15 分','','八個缺口：先猜再看結論','三'],
+ ['03 缺口','還沒處理到的地方','約 15 分','','八個缺口：學生困惑與結論','三'],
  ['04 網頁','兩個網頁合成一個課程網頁','約 10 分','二、互動網頁','賽道地圖・缺口對照・前後測回傳','四'],
  ['05 上課','上課怎麼用','約 5 分','三、上課','六節課對照・互動連結版 PDF','五'],
  ['出發','打開新版網頁','約 2 分','收尾','網址・QR Code・PDF 下載','八'],
@@ -707,7 +707,7 @@ const SCHED = SCH(['時間','段落','活動','操作'],[
  ['課前','原始手冊','翻閱補強課程模組原本的樣子','—'],
  ['00–05','一、模組在做什麼','定位・六節課・六個迷思','—'],
  ['05–10','二、處理得好的地方','黑白子・拿掉棋子・先看到再命名','—'],
- ['10–25','三、還沒處理到的地方','八個缺口・先猜再看結論','1′'],
+ ['10–25','三、還沒處理到的地方','八個缺口・學生困惑與結論','1′'],
  ['25–35','四、課程網頁','賽道地圖・缺口對照・前後測回傳','—'],
  ['35–40','五、上課怎麼用','六節課對照・互動連結版 PDF','—'],
  ['40–42','出發','打開新版網頁','—']]);
@@ -804,11 +804,11 @@ const pg二 = u=>[
    '<b>迷思②③</b>　黑白子對比，加上「(−8, 7) 沒擺棋子，也在線上」',
    '<b>迷思③</b>　用「最多能拿掉幾顆」反過來問兩點決定直線',
    '<b>迷思⑤⑥</b>　先排出水平線、先看到交點，再命名、再計算'])]),
- ASK(tx(u,'先猜：一條直線上，有幾個點？',[W('學生畫直線時，常常只描兩個點就連起來。'),W(`<b>猜測</b>：在 ${EQ('x + 2y = 6')} 的圖形上，有幾個點？`),ACTN],'操作｜聊天室 1′')),
+ ASK(tx(u,'學生困惑：一條直線上，有幾個點？',[W('學生畫直線時，常常只描兩個點就連起來。'),W(`<b>猜測</b>：在 ${EQ('x + 2y = 6')} 的圖形上，有幾個點？`)])),
  REV(tx(u,'黑白子：解會排成一直線',[IM('t2','網頁主題Ⅱ：黑子是解、白子不是',.42),
    W(`解放黑子、不是解放白子。只看黑子，學生自己說出「排成一直線」。再問：${PT('−8','7')} 沒有擺棋子，它是不是解？`),
    KEY('直接教「兩點連一線」','反過來問「最多能拿掉幾顆」，學生自己發現兩點就夠')]),
-   '揭曉：直線上有無限多個點','剛才猜：一條直線上，有幾個點？'),
+   '揭曉：直線上有無限多個點','學生困惑：一條直線上，有幾個點？'),
  tx(u,'順序和課本相反：先看到，再命名',[IM('t4','網頁主題Ⅳ：照卡片擺棋子，再命名',.38),
    TB(['','順序'],[['課本',`先給 ${EQ('y = 3')} → 再畫`],['模組','先排棋子 → 看到水平線 → 再命名、驗證']]),
    W(`學生是<b>自己看到</b> ${EQ('y = 3')} 的。交點也一樣：先看到兩條線交在 ${PT(2,1)}，再用消去法算出來比對。`)])
@@ -840,11 +840,11 @@ const pg三 = u=>[
    ['1 / 9','','試行後測：水平線、鉛垂線題答對人數','',C.red]]),
    W('每個缺口都用<b>一題、一張圖</b>說明；能在網頁補的，第四段會對照。')]),
  tx(u,'八個缺口：點一項看看',[RAW('<p class="lhint">點選任何一項，右邊就會出現題目、例子和圖形的簡要說明；詳細內容在後面各頁。</p>'),GAPNAV()]),
- ASK(tx(u,'缺口 1・先猜：係數是不是點？',[W(`${EQ('2x + 3y = 6')} 的圖形，會經過 ${PT(2,3)} 嗎？`),
-   RAW(`<div class="lrow">${gsvg({r:[-1,4,-1,4],lines:[[2,3,6,'#2459b8']]})}<div class="lnote">模組把「係數當坐標」列為迷思④，六節課裡卻沒有一個環節去製造這個衝突。</div></div>`),ACTN],'操作｜聊天室 1′')),
+ ASK(tx(u,'缺口 1・學生困惑：係數是不是點？',[W(`${EQ('2x + 3y = 6')} 的圖形，會經過 ${PT(2,3)} 嗎？`),
+   RAW(`<div class="lrow">${gsvg({r:[-1,4,-1,4],lines:[[2,3,6,'#2459b8']]})}<div class="lnote">模組把「係數當坐標」列為迷思④，六節課裡卻沒有一個環節去製造這個衝突。</div></div>`)])),
  REV(tx(u,'缺口 1・係數當坐標：列了，卻沒有活動',[RAW(`<div class="lrow">${gsvg(GAPS[0][3])}<div class="lnote">把 x = 2、y = 3 代入：2×2 + 3×3 = 13，不等於 6。<br>這條線真正經過的是 ${PT(3,0)}、${PT(0,2)}。</div></div>`),
    KEY('係數 (2, 3) 就是點','能讓式子成立的 (x, y) 才是點：先讓學生點，再代入回饋')]),
-   '揭曉：2x + 3y = 6 不經過 (2, 3)','剛才猜：2x + 3y = 6 的圖形，會經過 (2, 3) 嗎？'),
+   '揭曉：2x + 3y = 6 不經過 (2, 3)','學生困惑：2x + 3y = 6 的圖形，會經過 (2, 3) 嗎？'),
  tx(u,'缺口 2・描點本身，可能就是卡點',[ST([['1 / 9','','試行後測：畫水平線、鉛垂線的題目，9 人只有 1 人答對','',C.red]]),
    W('棋盤活動需要學生<b>本來就會描點</b>，但模組沒有前置診斷，迷思①只是隱含處理。'),
    KEYG('不懂「水平、鉛垂」','連 (−4, 2) 都描不準：基本描點能力要先確認')]),
@@ -911,7 +911,7 @@ const pg八 = u=>[
  ASK(tx(u,'出發：打開新版網頁',[RAW(`<div class="lend"><div class="lqr">${QRS}<b>課程網頁</b><span>學生用平板掃描</span></div>
    <div class="lendr"><a class="lbtn big" href="${SITE}" target="_blank" rel="noopener">🏁 打開賽道地圖 →</a><p class="lurl">ryansu2021.github.io/linear-eq-module</p>
    <a class="lbtn ghost" href="${PDF_URL}" target="_blank" rel="noopener">📄 互動連結版 PDF（手冊 38 頁＋QR Code）</a>
-   <p class="lnote">教師看板：網頁 → 「教師看板」。其他老師試用請向課程擁有者索取訪客密碼。</p></div></div>`),ACTN],'操作｜聊天室 1′'),{talk:1})
+   <p class="lnote">教師看板：網頁 → 「教師看板」。其他老師試用請向課程擁有者索取訪客密碼。</p></div></div>`)]),{talk:1})
 ];
 
 /* ---------- 帶回去的東西（依路線自動列出） ---------- */
@@ -947,12 +947,12 @@ APPX = TEACH ? pgAppendix(ui('附錄')) : [];
 
 const TN = {
  '代數表徵轉到幾何表徵的關鍵單元':'先請老師翻一下最前面的原始手冊，再進入分析。',
- '先猜：一條直線上，有幾個點？':'請老師在聊天室打出猜測，約 40 秒。',
- '缺口 1・先猜：係數是不是點？':'請老師在聊天室回答「會／不會」。先不解釋，揭曉頁再代入。',
+ '學生困惑：一條直線上，有幾個點？':'請老師想一想：直線上有幾個點？再翻下一頁揭曉。',
+ '缺口 1・學生困惑：係數是不是點？':'先不解釋，請老師想一想；揭曉頁再代入。',
  '缺口 3・「往 (2, 1) 靠近」到底在看什麼？':'現場拖動拉桿，從 x = −1 拖到 x = 3，請老師注意「相差」那一欄。',
  '缺口 4・交點都是整數，代數就沒有必要':'請一位老師說出讀圖的答案，填進去按「對照」。',
  '八個缺口，網頁補到哪裡？':'點表格裡的連結，直接打開網頁的那一關示範。',
- '出發：打開新版網頁':'請老師在聊天室打一句：回班上先用哪一關。'
+ '出發：打開新版網頁':'請老師想一想：回班上先用哪一關。'
 };
 
 /* ---------- 本書互動元件（事件委派：頁面重畫也有效） ---------- */
@@ -1064,7 +1064,7 @@ const MODS = {}; UKEYS.forEach(k=>MODS[k]=BODY.filter(p=>p.u!=null&&UNITS[p.u][5
 const LAYERS=[];
 const UMIN = {'PDF':[5,3],'一':[5,3],'二':[5,3],'三':[15,10],'四':[10,6],'五':[5,3],'八':[2,2],'包':[2,1]};
 const UCOL = {'PDF':'#475569','一':'#0f766e','二':'#0f766e','三':'#a5520b','四':'#1d4ed8','五':'#1d4ed8','八':'#475569','包':'#475569','庫':'#475569','附錄':'#475569'};
-const UICO = {'PDF':'📖','一':'','二':'💬','三':'💬','四':'🖥','五':'','八':'💬','包':'✅'};
+const UICO = {'PDF':'📖','一':'','二':'','三':'','四':'🖥','五':'','八':'','包':'✅'};
 /*TONLY_START*/if(1){ Object.assign(UMIN,{"T1": [13, 9], "T2": [15, 10], "T3": [8, 5], "T4": [6, 4], "T5": [8, 4]}); Object.assign(UCOL,{"T1": "#0f766e", "T2": "#1d4ed8", "T3": "#a5520b", "T4": "#7c3aed", "T5": "#b4532f"}); Object.assign(UICO,{T1:'',T2:'',T3:'',T4:'',T5:''}); }/*TONLY_END*/
 const DEF_ORDER=['PDF','一','二','三','四','五','八','包'];
 /*@@XBANK@@*/const XBANK=[];
@@ -1227,7 +1227,7 @@ function flowmap(){
 </style>`;
   const body=R.map((r,i)=>`<div class="rail" style="--c:${r.c}"><div class="dot" data-ukey="${r.k}" style="--c:${r.c}">${i+1}</div></div><div class="cd" data-ukey="${r.k}" style="--c:${r.c};padding-bottom:.7em"><div class="hd"><span class="lb">${r.lb}</span><b>${r.title}</b><span class="ic">${r.ic}</span><span class="pp">${pgOf(r.k)}</span></div><div class="ac">${r.ac}</div></div>`).join('');
   const skip=off.length?`<span>略過：${off.map(k=>UNITS[UKEYS.indexOf(k)][0]).join('、')}</span>`:'';
-  const lg=`<div class="lg"><span>💬 聊天室回答</span><span>👥 鄰座交換</span><span>✍ 動手做</span>${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
+  const lg=`<div class="lg"><span>👥 鄰座交換</span><span>✍ 動手做</span>${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
   const bar=`<div class="bar">${R.map(r=>`<span style="flex:1;background:${r.c}"></span>`).join('')}</div>`;
   const NR=Math.ceil(R.length/5), PR=Math.ceil(R.length/NR);
   let sn=''; for(let r=0;r<NR;r++){ const part=R.slice(r*PR,(r+1)*PR), rev=r%2===1, lastRow=r===NR-1;
@@ -1371,7 +1371,7 @@ function introSteps(step,ar,first){
   const st=[];
   if(on('PDF')) st.push(['book','原始手冊','先翻原本']);
   if(on('一')||on('二')) st.push(['paper','模組分析','定位・亮點']);
-  if(on('三')) st.push(['think','8 個缺口','先猜再看']);
+  if(on('三')) st.push(['think','8 個缺口','學生困惑']);
   if(on('四')||on('五')) st.push(['phone','課程網頁','上課怎麼用']);
   else if(on('包')) st.push(['card','帶走','回班上用']);
   if(typeof document!=='undefined' && !document.getElementById('ipdyn')) document.head.insertAdjacentHTML('beforeend','<style id="ipdyn">.ip-row.n1{grid-template-columns:minmax(0,1fr);max-width:50%}.ip-row.n2{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.ip-row.n3{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}@media (max-width:640px){.ip-row.n2,.ip-row.n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ip-row.n1{max-width:none}}</style>');
@@ -1388,13 +1388,13 @@ function introPage(){
     ${introSteps(step,ar,'')}
     <div class="ip-rule"><span>一條線</span><i>原始手冊</i><em>›</em><i>模組分析</i><em>›</em><i>課程網頁</i></div></section>
    <section class="ip-band b"><div class="ip-bh"><span class="ip-tag">怎麼看這本書</span></div>
-    <div class="ip-row">${step(1,'book','往右翻頁','或從目錄跳','var(--chalk)')}${ar}${step(2,'think','先猜','先想一想','var(--chalk)')}${ar}${step(3,'phone','聊天室','打出猜測','var(--chalk)')}${ar}${step(4,'bulb','看揭曉','對照猜測','var(--chalk)')}</div></section>
+    <div class="ip-row">${step(1,'book','往右翻頁','或從目錄跳','var(--chalk)')}${ar}${step(2,'think','學生困惑','先想一想','var(--chalk)')}${ar}${step(3,'bulb','想一想','再翻下一頁','var(--chalk)')}${ar}${step(4,'bulb','看揭曉','對照猜測','var(--chalk)')}</div></section>
   </div>`;
 }
 const ED = ()=>TEACH?'':AFTER?'・課後版':'・分享版';
 const META = {k:CFG.對象+'研習', p:'七年級補強課程模組「二元一次聯立方程式的幾何意義」：先看<b>原始手冊</b>，再看<b>處理得好的地方</b>、<b>還沒處理到的缺口</b>，最後打開<b>新的課程網頁</b>。',
-  facts:[['手冊','37 頁','原始 PDF'],['缺口','8 個','先猜再看'],['網頁','35 關','前後測回傳']]};
-const mark = p=>p.talk?'<span class="mk ask">🗣 說說看</span>':p.mood?'<span class="mk ask">💬 心情分享</span>':p.ask?'<span class="mk ask">🤔 先猜</span>':p.rev?'<span class="mk rev">💡 揭曉</span>':'';
+  facts:[['手冊','37 頁','原始 PDF'],['缺口','8 個','學生困惑與結論'],['網頁','35 關','前後測回傳']]};
+const mark = p=>p.talk?'<span class="mk ask">🗣 說說看</span>':p.mood?'<span class="mk ask">💬 心情分享</span>':p.ask?'':p.rev?'<span class="mk rev">💡 揭曉</span>':'';
 const echo = p=>p.echo?`<div class="echo">${p.echo}</div>`:'';
 const tnote = p=>VIEWT()&&p.tn?`<div class="tnote"><b>講師備註</b>${p.tn}</div>`:'';
 const actTag = p=>!p.acts ? '' : VIEWT() ? '' : (!TEACH && !AFTER && INTON) ? `<a class="actlink" href="${esc(JOIN)}" target="_blank" rel="noopener">📱 用手機作答（研習互動頁）→</a>` : '';
@@ -1409,7 +1409,7 @@ function pageInner(p){
         <div class="cov0-in"><div class="k">補強課程模組・七年級 A-7-6${ED()}<br>教材分析與互動課程網頁</div>
         <h1>${esc(CFG.主標)}<span>${esc(CFG.副標)}</span></h1><div class="chalkline"></div>
         <div class="cov0-ft"><div class="who"><span class="lb">講師：</span>${esc(CFG.講師)}<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心　專任研究教師</small></div><div class="when">${esc(CFG.日期)}<br>${esc(CFG.地點)}</div></div></div></div>`;
-    case 'coverR': body = `<div class="h3row"><div class="h3">今天的流程</div></div>${flowmap()}<div class="why"><b>一條線：原始手冊 → 處理得好的地方 → 還沒處理到的缺口 → 新的課程網頁。</b></div><div class="note">怎麼看這本書：往右翻頁　🤔 先猜　💬 聊天室回答　💡 看揭曉　點站名或頁碼可跳過去</div>`; break;
+    case 'coverR': body = `<div class="h3row"><div class="h3">今天的流程</div></div>${flowmap()}<div class="why"><b>一條線：原始手冊 → 處理得好的地方 → 還沒處理到的缺口 → 新的課程網頁。</b></div><div class="note">怎麼看這本書：往右翻頁　🤔 學生困惑　💡 看揭曉　點站名或頁碼可跳過去</div>`; break;
     case 'pack': { const P=packPage(); body=`<div class="h3row"><div class="h3">${P.title}</div></div>${P.items.map(blk).join('')}${tnote(p)}`; } break;
     case 'xcard': body = xcardHTML(p.x); break;
     case 'slide': if(p.full) return `<div class="xfull nqfull"><img src="${NQ[p.src-1]}" alt="${esc(p.title)}" data-nqzoom="${p.src}"></div>`; body = `<div class="nqslide"><img src="${NQ[p.src-1]}" alt="${esc(p.title)}" data-nqzoom="${p.src}"></div>`; break;
