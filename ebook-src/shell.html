@@ -238,6 +238,9 @@ figcaption{font-size:.72em;color:var(--ink3)}
 .dir .ok{background:var(--ok-soft)}.dir .ok b{background:var(--ok)}
 .dir .no{background:var(--warn-soft)}.dir .no b{background:var(--warn)}
 .more{align-self:flex-end;border:0;background:none;color:var(--chalk);font-weight:900;font-size:.8em;padding:.1em .2em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.8em;margin:0 .08em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+.fr>span:last-child{padding:0 .12em}
 @media print{.top,.dock,.hot{display:none}}
 </style>
 </head>
@@ -368,7 +371,7 @@ function wire(root){
       fb.textContent=Math.abs(d)<1e-9?'相差 0：兩點重合在 (2, 1)，這就是交點。':(d<0?'藍線比橘線低 '+D(-d)+'，往右拖，差距會縮小。':'藍線已經比橘線高 '+D(d)+'：相差變號了，交點在左邊。');};
     sl.oninput=upd;upd();}
   const fr=root.querySelector('.w-frac');
-  if(fr){const svg=fr.querySelector('svg');const S=40,O=40;const X=x=>O+x*S,Y=y=>200-(y*S);let g='';
+  if(fr){const svg=fr.querySelector('svg');const S=36,O=36;const X=x=>O+x*S,Y=y=>210-(y*S);let g='';
     for(let i=0;i<=5;i++){g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(5)}" stroke="#e6e7ee"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(5)}" y2="${Y(i)}" stroke="#e6e7ee"/>`;
       if(i)g+=`<text x="${X(i)}" y="${Y(0)+16}" font-size="12" text-anchor="middle" fill="#838899">${i}</text><text x="${X(0)-8}" y="${Y(i)+4}" font-size="12" text-anchor="end" fill="#838899">${i}</text>`;}
     g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(5)}" y2="${Y(0)}" stroke="#1c2130" stroke-width="2"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(5)}" stroke="#1c2130" stroke-width="2"/>`;
@@ -381,7 +384,7 @@ function wire(root){
       svg.querySelector('.gs').innerHTML=`<circle cx="${X(gx)}" cy="${Y(gy)}" r="5" fill="#9a6a00"/>`;svg.querySelector('.ans').setAttribute('opacity','1');
       const ex=Math.abs(gx-4/3)<1e-6&&Math.abs(gy-5/3)<1e-6;
       fb.className='fb '+(ex?'ok':'no');
-      fb.innerHTML=ex?'✔ 精確！你是算出來的吧：<b>(4/3, 5/3)</b>。':`你讀到 (${gx}, ${gy})。精確值是 <b>(4/3, 5/3)</b> ≈ (1.33…, 1.66…)。<br>代回去：${gx} + ${gy} = ${Math.round((gx+gy)*1000)/1000}${Math.abs(gx+gy-3)<1e-9?'':'，不等於 3'}。眼睛讀得出「大約」，讀不出「精確」。`;};}
+      fb.innerHTML=ex?'✔ 精確！你是算出來的吧：<b>('+FR(4,3)+', '+FR(5,3)+')</b>。':`你讀到 (${gx}, ${gy})。精確值是 <b>(${FR(4,3)}, ${FR(5,3)})</b> ≈ (1.33…, 1.66…)。<br>代回去：${gx} + ${gy} = ${Math.round((gx+gy)*1000)/1000}${Math.abs(gx+gy-3)<1e-9?'':'，不等於 3'}。眼睛讀得出「大約」，讀不出「精確」。`;};}
 }
 function drawG(sv,g){
   const[x0,x1,y0,y1]=g.r,W=240,H=Math.round(240*(y1-y0)/(x1-x0)),P=14,u=(W-2*P)/(x1-x0);
@@ -407,6 +410,7 @@ function drawG(sv,g){
   sv.setAttribute('viewBox',`0 0 ${W} ${HH}`);sv.innerHTML=h;
 }
 drawG.n=0;
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 function dlPdf(){
   if(!PDF_B64){window.open(PDF_URL,'_blank');return;}
   const bin=atob(PDF_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);

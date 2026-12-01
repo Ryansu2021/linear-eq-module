@@ -96,14 +96,28 @@ export const IC = { arrow: "M5 12h14M13 6l6 6-6 6", back: "M19 12H5M11 6l-6 6 6 
 export const Btn = ({ children, onClick, kind = "main", disabled, className = "", ...rest }) => (
   <button disabled={disabled} onClick={onClick} className={`btn btn-${kind} ${className}`} {...rest}>{children}</button>
 );
+// 文字裡的分數（例如 4/3、−1/2）改成上下排的正式分數
+export const mathify = s => {
+  if (typeof s !== "string" || !/\d\/\d/.test(s)) return s;
+  const out = []; let last = 0, k = 0; const re = /([−-]?)(\d+)\/(\d+)/g; let m;
+  while ((m = re.exec(s))) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    out.push(<span key={"f" + k++} className="frac mf">{m[1] && <span>−</span>}<span className="fr"><span className="fn">{m[2]}</span><span className="fd">{m[3]}</span></span></span>);
+    last = re.lastIndex;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return out;
+};
+export const mt = v => mathify(txt(v));
+export const mpt = (x, y) => mathify(ptxt(x, y));
 export const Msg = ({ m }) => m ? (
-  <div role="status" className={`msg ${m.ok ? "msg-ok" : "msg-hint"}`}><span className="msg-ic">{m.ok ? "✔" : "✎"}</span><span>{m.t}</span></div>
+  <div role="status" className={`msg ${m.ok ? "msg-ok" : "msg-hint"}`}><span className="msg-ic">{m.ok ? "✔" : "✎"}</span><span>{mathify(m.t)}</span></div>
 ) : null;
 export const Num = ({ v }) => {
   if (v === undefined || v === null || isNaN(v)) return <span>?</span>;
   const f = fracOf(v);
-  if (!f) return <span className="mf">{txt(v)}</span>;
-  if (f.d === 1) return <span className="mf">{txt(v)}</span>;
+  if (!f) return <span className="mf">{mt(v)}</span>;
+  if (f.d === 1) return <span className="mf">{mt(v)}</span>;
   return <span className="frac mf">{f.n < 0 && <span>−</span>}<span className="fr"><span className="fn">{Math.abs(f.n)}</span><span className="fd">{f.d}</span></span></span>;
 };
 export const Pt = ({ x, y }) => <span className="mf nowrap">(<Num v={x} />, <Num v={y} />)</span>;

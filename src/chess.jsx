@@ -1,4 +1,4 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, isDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, placeFeedback, getStore, go, lhs, E, shuffle } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, isDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, placeFeedback, getStore, go, lhs, E, shuffle, mt, mpt, mathify } from "./core.jsx";
 import { NextBar } from "./engines.jsx";
 
 const EQ6 = E(1, 2, 6);
@@ -29,7 +29,7 @@ export function Warmup({ next }) {
   return <Stage task={<>
     <h2>暖身：坐標平面上的點</h2>
     <Steps list={["描點", "讀坐標"]} cur={plotting ? 0 : done ? 2 : 1} />
-    {plotting && <><p className="lead">在坐標平面上點出 <b className="mf">{ptxt(...st.plot[st.i])}</b>。</p><p className="sub">第 {st.i + 1} / {st.plot.length} 點</p></>}
+    {plotting && <><p className="lead">在坐標平面上點出 <b className="mf">{mpt(...st.plot[st.i])}</b>。</p><p className="sub">第 {st.i + 1} / {st.plot.length} 點</p></>}
     {!plotting && !done && <><p className="lead">藍色的點 A 坐標是多少？</p>
       <div className="row wrap"><span className="mf big">A (</span><Field label="x 坐標" value={st.rv.x || ""} onChange={v => up(s => ({ rv: { ...s.rv, x: v }, msg: null }))} /><span className="mf big">,</span><Field label="y 坐標" value={st.rv.y || ""} onChange={v => up(s => ({ rv: { ...s.rv, y: v }, msg: null }))} /><span className="mf big">)</span></div>
       <div className="row"><Btn kind="dark" onClick={checkRead}>檢查</Btn></div></>}
@@ -90,10 +90,10 @@ export function T1({ next }) {
     <h2>主題Ⅰ　哪些是 <EqT e={EQ6} /> 的解？</h2>
     <p className="sub">牌卡 {Math.min(st.ci + 1, DECK.length)} / {DECK.length}　● 黑子 = 是解　○ 白子 = 不是解</p>
     {!over && <>
-      <div className="card-face mf">x = {txt(x)}，y = {txt(y)}</div>
+      <div className="card-face mf">x = {mt(x)}，y = {mt(y)}</div>
       {st.step === "calc" && <><p className="lead">代入左邊 <b>x + 2y</b>，算出多少？</p><div className="row"><Field label="計算結果" value={st.calc} onChange={v => up({ calc: v, msg: null })} /><Btn kind="dark" onClick={checkCalc}>檢查</Btn></div></>}
       {st.step === "judge" && <><p className="lead">它是 <EqT e={EQ6} /> 的解嗎？</p><div className="row"><Btn kind="stone-b" onClick={() => judge(true)}>● 是解</Btn><Btn kind="stone-w" onClick={() => judge(false)}>○ 不是解</Btn></div></>}
-      {st.step === "place" && <p className="lead">👆 在棋盤上點出 <b className="mf">{ptxt(x, y)}</b> 的位置。</p>}
+      {st.step === "place" && <p className="lead">👆 在棋盤上點出 <b className="mf">{mpt(x, y)}</b> 的位置。</p>}
     </>}
     <Msg m={st.msg} />
     {over && <><Msg m={{ ok: true, t: "10 張牌都放上棋盤了。能讓等號成立的 x、y 才是解。" }} /><div className="row"><Btn kind="ghost" onClick={reset}>重新翻牌</Btn></div></>}
@@ -128,7 +128,7 @@ export function T2({ next }) {
   if (st.stage === "extend") task = <>
     <p className="lead">這條線往外延伸，還有沒擺棋子的點，例如 <b className="mf">(−8, 7)</b>。它們和 <EqT e={EQ6} /> 有什麼關係？</p>
     {!st.pend && <p className="sub">👆 在<b>線上</b>找一個還沒放棋子的點，點它。{okCount >= 1 && !st.half && "也可以打開「半格」，試試不在格子點上的點。"}</p>}
-    {st.pend && <><p className="lead">你選了 <b className="mf">{ptxt(st.pend.x, st.pend.y)}</b>。代入 x + 2y，算出多少？</p>
+    {st.pend && <><p className="lead">你選了 <b className="mf">{mpt(st.pend.x, st.pend.y)}</b>。代入 x + 2y，算出多少？</p>
       <div className="row"><Field label="計算結果" value={st.pend.v} onChange={v => up(s => ({ pend: { ...s.pend, v } }))} />
         <Btn kind="dark" onClick={() => {
           const v = parseAns(st.pend.v), t = st.pend.x + 2 * st.pend.y;
@@ -232,7 +232,7 @@ export function T4({ next }) {
   };
   const h = R.dir === "h";
   let task = null;
-  if (!all && st.stage === "place") task = <><div className="card-face mf">{ptxt(...R.pts[st.i])}</div><p className="lead">👆 在棋盤上點出這個點。（{st.i + 1} / 6）</p></>;
+  if (!all && st.stage === "place") task = <><div className="card-face mf">{mpt(...R.pts[st.i])}</div><p className="lead">👆 在棋盤上點出這個點。（{st.i + 1} / 6）</p></>;
   if (!all && st.stage === "name") task = <><p className="lead">這 6 顆棋子在同一條直線上。這條直線該叫什麼名字？</p>
     <div className="row wrap">{R.opts.map(([t, m]) => <Btn key={t} kind="ghost" className="mf" onClick={() => m ? up({ msg: { ok: false, t: m } }) : up({ stage: "verify", msg: { ok: true, t: h ? "每顆棋子的 y 坐標都是 3，x 是多少都可以，所以叫 y = 3。" : "每顆棋子的 x 坐標都是 −4，y 是多少都可以，所以叫 x = −4。" } })}>{t}</Btn>)}</div></>;
   if (!all && st.stage === "verify") task = <><p className="lead">用代數驗證：把 {R.name} 看成二元一次方程式 <b className="mf">{h ? "0x + y = 3" : "x + 0y = −4"}</b>，找兩個解。</p>

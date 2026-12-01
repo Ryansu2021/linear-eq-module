@@ -1,4 +1,4 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, lhs } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, lhs, mt, mpt, mathify } from "./core.jsx";
 
 const COLORS = ["#1D4ED8", "#C2410C"];
 export const NextBar = ({ next, label }) => next ? <div className="next"><Btn onClick={() => go("#/" + next)}>{label || "下一段"} →</Btn></div> : null;
@@ -20,7 +20,7 @@ export function PlotPractice({ id, eq, n = 5, R = 8, next, intro }) {
     <h2>{intro || "練習"}</h2>
     <p className="lead">任意找出 <EqT e={eq} /> 的 <b>{n} 組解</b>，點在坐標平面上。</p>
     <p className="sub">已找到 {Math.min(good.length, n)} / {n} 組</p>
-    {good.length > 0 && <div className="chips">{good.map((p, i) => <span key={i} className="chip mf">x = {txt(p.x)}，y = {txt(p.y)}</span>)}</div>}
+    {good.length > 0 && <div className="chips">{good.map((p, i) => <span key={i} className="chip mf">x = {mt(p.x)}，y = {mt(p.y)}</span>)}</div>}
     <label className="chk"><input type="checkbox" checked={st.half} onChange={e => up({ half: e.target.checked })} /> 半格（x 或 y 可以是 ½）</label>
     <Msg m={st.msg} />
     {done && <><Msg m={{ ok: true, t: `${n} 組解都找到了。看看它們排成什麼形狀？` }} /><div className="row"><Btn kind="ghost" onClick={reset}>再做一次</Btn></div></>}
