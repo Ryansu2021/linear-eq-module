@@ -196,3 +196,27 @@ body.kb-open main{padding-bottom:360px}
 .lg{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--pri);background:#fff}
 .lg.small{width:11px;height:11px}.lg.test{border-radius:4px;transform:rotate(45deg);border-color:var(--acc);background:#FFF7ED}.lg.dn{background:var(--ok);border-color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.node.on .dotx{animation:none;box-shadow:0 0 0 5px #BFDBFE}}
+
+/* ---- 賽道地圖 ---- */
+.race{padding:8px 0;overflow:hidden}
+.race svg{display:block}
+.road-base{fill:none;stroke:#334155;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}
+.road{fill:none;stroke-width:16;stroke-linecap:butt;opacity:.45}
+.road.done{opacity:1}
+.lane{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:8 10;opacity:.75}
+.rn{cursor:pointer}
+.rn:hover circle,.rn:hover rect{filter:brightness(1.08)}
+.nt{font-weight:900;font-size:15px;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.nt.big{font-size:19px}
+.nlab{font-size:13px;font-weight:800;fill:#334155;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.chipt{font-size:12px;font-weight:900;fill:#fff}
+.flagt{font-size:11px;font-weight:900;fill:#111;letter-spacing:.5px;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.halo{fill:none;stroke-width:4;animation:halo 1.4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.9;stroke-width:4}50%{opacity:.25;stroke-width:9}}
+.carno{font-size:9px;font-weight:900;fill:#fff}
+.secs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sec{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;border:2px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:700}
+.sec i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sec b{color:var(--ink2);font-size:13px}
+.sec.full{border-color:var(--c)}.sec.full b{color:var(--c)}
+@media (prefers-reduced-motion:reduce){.halo{animation:none}}
