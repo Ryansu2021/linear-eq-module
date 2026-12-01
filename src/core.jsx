@@ -3,7 +3,7 @@ export { React, useState, useEffect, useRef, useCallback, useMemo, Fragment };
 
 // ================= 設定 =================
 export const SITE = "https://ryansu2021.github.io/linear-eq-module/";
-export const GAS_URL_DEFAULT = ""; // 部署 Google Apps Script 後填入
+export const GAS_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx4L93qAeJG_WCwCfzFC0v-_VYrh5xMtLR-ruZQenfdD0dbJHPv_6GK6Ck1B0FXAHSozA/exec";
 export const getGasUrl = () => { try { return localStorage.getItem("lem-gas") || GAS_URL_DEFAULT; } catch (e) { return GAS_URL_DEFAULT; } };
 
 // ================= 數學工具 =================
