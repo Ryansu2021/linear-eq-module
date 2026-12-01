@@ -714,7 +714,7 @@ const SCHED = SCH(['時間','段落','活動','操作'],[
 
 /* ---------- 先猜後揭曉 ---------- */
 const ASK = (p,o)=>Object.assign(p,{ask:1},o||{});
-const REV = (p,hint,echo,o)=>Object.assign(p,{rev:1,hint,echo},o||{});
+const REV = (p,hint,echo,o)=>Object.assign(p,{rev:1,hint,echo,titleS:`<span class="ltag">解方</span>${p.title}`},o||{});
 const ABCD = ['A','B','C','D'];
 const ACT = {
  coef: {id:'coef', type:'vote',q:'猜測：2x + 3y = 6 的圖形，會經過 (2, 3) 嗎？',opts:['會經過','不會經過']},
@@ -805,7 +805,7 @@ const pg二 = u=>[
    '<b>迷思③</b>　用「最多能拿掉幾顆」反過來問兩點決定直線',
    '<b>迷思⑤⑥</b>　先排出水平線、先看到交點，再命名、再計算'])]),
  ASK(tx(u,'學生困惑：一條直線上，有幾個點？',[W('學生畫直線時，常常只描兩個點就連起來。'),W(`<b>猜測</b>：在 ${EQ('x + 2y = 6')} 的圖形上，有幾個點？`)])),
- REV(tx(u,'黑白子：解會排成一直線',[IM('t2','網頁主題Ⅱ：黑子是解、白子不是',.42),
+ REV(tx(u,'解會排成一直線而且有很多個',[IM('t2','網頁主題Ⅱ：黑子是解、白子不是',.42),
    W(`解放黑子、不是解放白子。只看黑子，學生自己說出「排成一直線」。再問：${PT('−8','7')} 沒有擺棋子，它是不是解？`),
    KEY('直接教「兩點連一線」','反過來問「最多能拿掉幾顆」，學生自己發現兩點就夠')]),
    '揭曉：直線上有無限多個點','學生困惑：一條直線上，有幾個點？'),
@@ -961,6 +961,7 @@ if(typeof document!=='undefined'){
 html body .sl-open>.sl-r:has(.op-no[data-sec="一"]),html body .sl-head:has(>.op-no[data-sec="一"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="一"])::before,html body .sl-head:has(>.op-no[data-sec="一"])::before{content:"01";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="二"]),html body .sl-head:has(>.op-no[data-sec="二"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="二"])::before,html body .sl-head:has(>.op-no[data-sec="二"])::before{content:"02";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="三"]),html body .sl-head:has(>.op-no[data-sec="三"]){--uc:#a5520b}html body .sl-open>.sl-r:has(.op-no[data-sec="三"])::before,html body .sl-head:has(>.op-no[data-sec="三"])::before{content:"03";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="四"]),html body .sl-head:has(>.op-no[data-sec="四"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="四"])::before,html body .sl-head:has(>.op-no[data-sec="四"])::before{content:"04";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="五"]),html body .sl-head:has(>.op-no[data-sec="五"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="五"])::before,html body .sl-head:has(>.op-no[data-sec="五"])::before{content:"05";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="八"]),html body .sl-head:has(>.op-no[data-sec="八"]){--uc:#475569}html body .sl-open>.sl-r:has(.op-no[data-sec="八"])::before,html body .sl-head:has(>.op-no[data-sec="八"])::before{content:"GO";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}
 html body .pg.glk :is(.lnote,.lsm,.lq,.lnear,.lfrac){filter:blur(.42em);user-select:none;pointer-events:none}
 .lgw{min-width:0}
+.h3 .ltag{display:block;width:fit-content;font-size:.5em;line-height:1;letter-spacing:.08em;color:#fff;background:#0f766e;border-radius:999px;padding:.35em .9em;margin:0 0 .45em}
 .xfull.nqfull{padding:.6%}.xfull.nqfull img{cursor:zoom-in;box-shadow:none;border:0}
 .pg:not(.wide) .body>.shot,.pg:not(.wide) .body>div>.shot{flex:0 1 auto;min-height:3em}.pg:not(.wide) .shot>img{max-height:100%!important;min-height:0}
 .lm{font-family:"Times New Roman",Times,serif;font-style:italic}
