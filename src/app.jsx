@@ -375,23 +375,98 @@ function Links() {
 }
 
 // ---------------- 外框 ----------------
+// ---------------- 關卡頁：迷你賽道、過關提示、整頁縮放 ----------------
+function CarIcon({ size = 40 }) {
+  return <svg width={size} height={size * .62} viewBox="0 0 46 30" aria-hidden="true">
+    <rect x="3" y="11" width="40" height="13" rx="5" fill="#E11D48" />
+    <path d="M11 11 L16 3 H30 L36 11 Z" fill="#E11D48" />
+    <path d="M17 5 H23 V11 H13 Z M25 5 H29 L33 11 H25 Z" fill="#DBEAFE" />
+    <rect x="38" y="14" width="5" height="4" rx="1" fill="#FDE68A" />
+    <rect x="19" y="14" width="8" height="7" rx="1.5" fill="#fff" opacity=".85" />
+    <circle cx="12" cy="25" r="5" fill="#111" /><circle cx="12" cy="25" r="2" fill="#CBD5E1" />
+    <circle cx="34" cy="25" r="5" fill="#111" /><circle cx="34" cy="25" r="2" fill="#CBD5E1" />
+  </svg>;
+}
+function MiniTrack({ idx, carAt }) {
+  const n = ROUTES.length, X = i => 2 + 96 * i / (n - 1);
+  return <div className="mini" aria-label={`賽道進度：第 ${idx + 1} / ${n} 關`}>
+    <div className="mini-road" />
+    {ROUTES.slice(0, -1).map((r, i) => <span key={r.id} className={"mini-seg" + (isDone(ROUTES[i + 1].id) ? " dn" : "")}
+      style={{ left: X(i) + "%", width: (X(i + 1) - X(i)) + "%", background: GCOL[ROUTES[i + 1].grp] }} />)}
+    {ROUTES.map((r, i) => { const k = kindOf(r);
+      return <a key={r.id} href={"#/" + r.id} title={r.title} className={`mini-dot k-${k}${isDone(r.id) ? " dn" : ""}${i === idx ? " on" : ""}`} style={{ left: X(i) + "%", "--c": GCOL[r.grp] }} />; })}
+    <span className="mini-flag s" style={{ left: "0%" }} /><span className="mini-flag f" style={{ left: "100%" }} />
+    <span className="mini-car" style={{ left: X(Math.min(n - 1, carAt)) + "%" }}><CarIcon size={34} /></span>
+  </div>;
+}
+// 把關卡內容等比例縮放到剛好一個畫面（不捲動）
+function Fit({ children, routeKey }) {
+  const outer = React.useRef(null), inner = React.useRef(null);
+  const [st, setSt] = useState({ s: 1, w: 1240, left: 0, top: 0 });
+  useEffect(() => {
+    const o = outer.current, el = inner.current; if (!o || !el) return;
+    let raf = 0;
+    const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const aw = o.clientWidth, ah = o.clientHeight;
+      // 設計寬度：橫向畫面用兩欄（至少 980），直向窄畫面用一欄
+      const dw = aw >= 980 ? Math.min(aw, 1240) : (aw > ah ? 980 : Math.max(aw, 360));
+      if (Math.abs(parseFloat(el.style.width) - dw) > .5) { el.style.width = dw + "px"; }
+      const ch = el.scrollHeight || 1;
+      const s = Math.min(1.3, aw / dw, ah / ch);
+      setSt({ s, w: dw, left: Math.max(0, (aw - dw * s) / 2), top: Math.max(0, (ah - ch * s) / 2 * 0.35) });
+    }); };
+    f();
+    const ro = new ResizeObserver(f); ro.observe(o); ro.observe(el);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [routeKey]);
+  return <div className="fitbox" ref={outer}>
+    <div className="fitin" ref={inner} style={{ width: st.w, transform: `translate(${st.left}px,${st.top}px) scale(${st.s})` }}>{children}</div>
+  </div>;
+}
+const NOFIT = ["teacher", "links"];
 function App() {
   const [route, setRoute] = useState(() => location.hash.replace(/^#\/?/, ""));
   useEffect(() => { const h = () => { setRoute(location.hash.replace(/^#\/?/, "")); window.scrollTo(0, 0); }; window.addEventListener("hashchange", h); return () => window.removeEventListener("hashchange", h); }, []);
   useStoreTick();
   const i = ROUTES.findIndex(r => r.id === route);
   const cur = ROUTES[i];
+  const done = cur ? isDone(cur.id) : false;
+  // 過關偵測：同一關從「未完成」變成「完成」
+  const prev = React.useRef({ route, done });
+  const [win, setWin] = useState(null);
+  useEffect(() => {
+    if (prev.current.route === route && !prev.current.done && done && cur) {
+      setWin({ id: cur.id, t: Date.now() });
+      const tm = setTimeout(() => setWin(w => w && w.id === cur.id ? null : w), 6000);
+      prev.current = { route, done }; return () => clearTimeout(tm);
+    }
+    if (prev.current.route !== route) setWin(null);
+    prev.current = { route, done };
+  }, [route, done]);
+  const fit = cur && !NOFIT.includes(route);
+  useEffect(() => { document.body.classList.toggle("lvl-mode", !!fit); return () => document.body.classList.remove("lvl-mode"); }, [fit]);
+  const doneN = ROUTES.filter(r => isDone(r.id)).length;
+  const nxt = ROUTES[i + 1];
   return <>
-    <header className="top">
-      <a className="brand" href="#/"><Icon d={IC.map} /> <span>二元一次聯立方程式的幾何意義</span></a>
-      {cur && <div className="crumb"><span className="grp">{cur.grp}</span><span className="ttl">{cur.title}</span></div>}
+    <header className={"top" + (cur ? " lvl" : "")}>
+      {cur ? <a className="home-btn" href="#/" aria-label="回賽道地圖"><span className="chk" aria-hidden="true" />賽道地圖</a>
+        : <a className="brand" href="#/"><Icon d={IC.map} /> <span>二元一次聯立方程式的幾何意義</span></a>}
+      {cur && <div className="lvl-mid">
+        <div className="lvl-ttl"><span className="lvl-no" style={{ background: GCOL[cur.grp] }}>第 {i + 1} 關</span><span className="ttl">{cur.title}</span><span className="lvl-star">★ {doneN}/{ROUTES.length}</span></div>
+        <MiniTrack idx={i} carAt={done ? i + 1 : i} />
+      </div>}
       {cur && <nav className="pn">
-        <button className="nb" disabled={i <= 0} onClick={() => go("#/" + ROUTES[i - 1].id)} aria-label="上一段">‹</button>
-        <button className="nb" disabled={i >= ROUTES.length - 1} onClick={() => go("#/" + ROUTES[i + 1].id)} aria-label="下一段">›</button>
+        <button className="nb" disabled={i <= 0} onClick={() => go("#/" + ROUTES[i - 1].id)} aria-label="上一關">‹</button>
+        <button className="nb" disabled={i >= ROUTES.length - 1} onClick={() => go("#/" + ROUTES[i + 1].id)} aria-label="下一關">›</button>
       </nav>}
     </header>
-    <main key={route}>{page(route)}</main>
-    <footer className="foot2"><a href="#/">課程地圖</a>・<a href="#/report">前後測對照</a>・<a href="#/links">連結對照表</a>・<a href="#/teacher">教師看板</a></footer>
+    {win && cur && win.id === cur.id && <div className="win" role="status">
+      <span className="win-flag" aria-hidden="true" /><b>過關！</b><span className="win-t">第 {i + 1} 關「{cur.short}」完成　★ {doneN}/{ROUTES.length}</span>
+      {nxt && <button className="btn btn-main win-go" onClick={() => go("#/" + nxt.id)}>開往下一關：{nxt.short} →</button>}
+      <button className="win-x" onClick={() => setWin(null)} aria-label="關閉">×</button>
+    </div>}
+    <main key={route}>{fit ? <Fit routeKey={route}>{page(route)}</Fit> : page(route)}</main>
+    {!fit && <footer className="foot2"><a href="#/">課程地圖</a>・<a href="#/report">前後測對照</a>・<a href="#/links">連結對照表</a>・<a href="#/teacher">教師看板</a></footer>}
     <Keypad />
   </>;
 }
