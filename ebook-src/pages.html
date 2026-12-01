@@ -118,20 +118,80 @@
 </section>
 
 <!-- ============ 09 章頁 03 ============ -->
-<section class="pg chap" data-chap="03 還沒處理到的地方">
+<section class="pg gappage" data-chap="03 還沒處理到的地方">
   <div class="kick">03　缺口</div>
-  <h2 class="hd">八個還沒處理到<br>的地方</h2>
-  <div class="bar"></div>
-  <ol class="nums sm">
-    <li>迷思④（係數當坐標）列了，卻沒有活動</li>
-    <li>迷思①只是隱含處理，沒有前置診斷</li>
-    <li>主題Ⅴ「往某個數對靠近」說不清楚</li>
-    <li>交點都是整數，沒有「看圖不準」的衝突</li>
-    <li>主題Ⅵ只驗證單一方向</li>
-    <li>棋盤只能放整數點</li>
-    <li>文字情境沒有回收到聯立</li>
-    <li>幾個小地方：錯字、定義的回應</li>
-  </ol>
+  <h2 class="h2 big">八個還沒處理到的地方</h2>
+  <p class="note">點選任何一項，就會出現題目、例子和圖形的簡要說明；詳細內容在後面各頁。</p>
+  <div class="gapnav">
+    <ol class="gl">
+      <li><button data-k="1"><i>1</i>迷思④（係數當坐標）列了，卻沒有活動</button></li>
+      <li><button data-k="2"><i>2</i>迷思①只是隱含處理，沒有前置診斷</button></li>
+      <li><button data-k="3"><i>3</i>主題Ⅴ「往某個數對靠近」說不清楚</button></li>
+      <li><button data-k="4"><i>4</i>交點都是整數，沒有「看圖不準」的衝突</button></li>
+      <li><button data-k="5"><i>5</i>主題Ⅵ只驗證單一方向</button></li>
+      <li><button data-k="6"><i>6</i>棋盤只能放整數點</button></li>
+      <li><button data-k="7"><i>7</i>文字情境沒有回收到聯立</button></li>
+      <li><button data-k="8"><i>8</i>幾個小地方：錯字、定義的回應</button></li>
+    </ol>
+    <div class="gd">
+      <div class="gdi" data-k="1">
+        <h3>缺口 1・係數當坐標</h3>
+        <p class="q">2<i class="m">x</i> + 3<i class="m">y</i> = 6 的圖形，會經過 (2, 3) 嗎？</p>
+        <svg data-g='{"r":[-1,4,-1,4],"lines":[[2,3,6,"#2459b8"]],"pts":[[3,0,"s","(3, 0)"],[0,2,"s","(0, 2)"],[2,3,"x","(2, 3)?"]]}'></svg>
+        <p class="sm">學生把係數 (2, 3) 當成點；代入 2×2 + 3×3 = 13 ≠ 6。</p>
+        <button class="more" data-go="10">詳細說明 p.10 →</button>
+      </div>
+      <div class="gdi" data-k="2">
+        <h3>缺口 2・描點沒有先診斷</h3>
+        <p class="q">描出 (3, −2)。</p>
+        <svg data-g='{"r":[-4,4,-4,4],"pts":[[3,0,"w","3"],[0,-2,"w","−2"],[3,-2,"s","(3, −2)"]],"seg":[[3,0,3,-2,"#9aa0b0",1],[0,-2,3,-2,"#9aa0b0",1]]}'></svg>
+        <p class="sm">常見錯誤：拆成軸上兩個點（空心）。正確是一個點（實心）。</p>
+        <button class="more" data-go="11">詳細說明 p.11 →</button>
+      </div>
+      <div class="gdi" data-k="3">
+        <h3>缺口 3・「靠近」要看相差</h3>
+        <p class="q"><span class="b"><i class="m">x</i> − <i class="m">y</i> = 1</span>、<span class="r">2<i class="m">x</i> + <i class="m">y</i> = 5</span></p>
+        <svg data-g='{"r":[-1,4,-3,5],"lines":[[1,-1,1,"#2459b8"],[2,1,5,"#b4532f"]],"seg":[[0,-1,0,5,"#9a6a00",3],[1,0,1,3,"#9a6a00",3]],"pts":[[2,1,"s","(2, 1)"]]}'></svg>
+        <p class="sm">同一個 <i class="m">x</i>，兩個 <i class="m">y</i> 的相差（金色）縮小、歸零。</p>
+        <button class="more" data-go="12">詳細說明 p.12 →</button>
+      </div>
+      <div class="gdi" data-k="4">
+        <h3>缺口 4・看圖讀不出精確值</h3>
+        <p class="q"><span class="b"><i class="m">x</i> + <i class="m">y</i> = 3</span>、<span class="r">2<i class="m">x</i> − <i class="m">y</i> = 1</span> 的交點？</p>
+        <svg data-g='{"r":[0,3,0,3],"lines":[[1,1,3,"#2459b8"],[2,-1,1,"#b4532f"]],"pts":[[1.3333,1.6667,"s",""],[1.3,1.7,"g","讀圖 (1.3, 1.7)"]]}'></svg>
+        <p class="sm">讀圖約 (1.3, 1.7)，算出來是 (4/3, 5/3)。</p>
+        <button class="more" data-go="13">詳細說明 p.13 →</button>
+      </div>
+      <div class="gdi" data-k="5">
+        <h3>缺口 5・只講了一個方向</h3>
+        <p class="q">交點是解 ✔　→　解一定是交點？</p>
+        <svg data-g='{"r":[-1,4,-2,5],"lines":[[1,-1,1,"#2459b8"],[2,1,5,"#b4532f"]],"pts":[[2,1,"s","(2, 1)"]]}'></svg>
+        <p class="sm">同時讓兩式成立 → 在兩條線上 → 就是交點。這一步沒有回頭問。</p>
+        <button class="more" data-go="14">詳細說明 p.14 →</button>
+      </div>
+      <div class="gdi" data-k="6">
+        <h3>缺口 6・棋盤只能放整數點</h3>
+        <p class="q"><i class="m">x</i> + 2<i class="m">y</i> = 6 上的 (1, 2.5) 放得上棋盤嗎？</p>
+        <svg data-g='{"r":[-1,7,-1,4],"lines":[[1,2,6,"#2459b8"]],"pts":[[0,3,"s",""],[2,2,"s",""],[4,1,"s",""],[6,0,"s",""],[1,2.5,"w","(1, 2.5)"],[3,1.5,"w",""],[5,0.5,"w",""]]}'></svg>
+        <p class="sm">半格的點（空心）放不上去，看不到直線是連續的。</p>
+        <button class="more" data-go="14">詳細說明 p.14 →</button>
+      </div>
+      <div class="gdi" data-k="7">
+        <h3>缺口 7・情境沒有回收</h3>
+        <p class="q">兩條攻擊路線，在哪裡會合？</p>
+        <svg data-g='{"r":[-1,4,-2,5],"lines":[[1,-1,1,"#2459b8"],[2,1,5,"#b4532f"]],"pts":[[2,1,"f","會合點"]]}'></svg>
+        <p class="sm">PUBG 只用在單一直線，聯立時沒有再出現。</p>
+        <button class="more" data-go="15">詳細說明 p.15 →</button>
+      </div>
+      <div class="gdi" data-k="8">
+        <h3>缺口 8・幾個小地方</h3>
+        <ul class="ul sm2"><li>前測「<i class="m">x</i> −+ 5<i class="m">y</i> = <i class="m">b</i>」→ <i class="m">x</i> + 5<i class="m">y</i> = <i class="m">b</i></li>
+        <li>第 141 頁「3<i class="m">x</i> + 2<i class="m">y</i> = 1」→ 3 + 2<i class="m">y</i> = 1</li>
+        <li>0<i class="m">x</i> + <i class="m">y</i> = 3 算不算二元一次方程式？</li></ul>
+        <button class="more" data-go="15">詳細說明 p.15 →</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ 10 缺口 1 ============ -->

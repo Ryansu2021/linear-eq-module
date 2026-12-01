@@ -204,6 +204,40 @@ figcaption{font-size:.72em;color:var(--ink3)}
 .wide .endgrid{grid-template-columns:auto 1fr}
 .wide .qr svg{width:11em;height:11em}
 .wide .w-frac{grid-template-columns:auto 1fr}.wide .w-frac svg{width:auto;height:min(15em,300px)}
+
+/* 缺口總覽：左邊清單、右邊說明 */
+.h2.big{font-size:1.7em}
+.gapnav{display:grid;grid-template-columns:1fr;gap:.6em;align-items:start}
+.wide .gapnav{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:1.2em}
+.gl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.3em}
+.wide .gl{grid-template-columns:1fr}
+.gl button{width:100%;text-align:left;display:flex;gap:.5em;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:10px;padding:.35em .55em;font-size:.82em;font-weight:700;line-height:1.4;color:var(--ink)}
+.wide .gl button{font-size:.9em;padding:.42em .7em}
+.gl button i{flex:none;font-style:normal;width:1.5em;height:1.5em;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85em;margin-top:.05em}
+.gl button:hover{border-color:var(--accent)}
+.gl button.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.gl button.on i{background:var(--accent)}
+.gd{display:grid;background:#fff;border:2px solid var(--accent);border-radius:14px;padding:.6em .8em}
+.gdi{grid-area:1/1;visibility:hidden;display:flex;flex-direction:column;gap:.4em}
+.gdi.on{visibility:visible;animation:pop .3s ease}
+.gdi h3{margin:0;font-size:1em;color:var(--accent)}
+.gdi p{margin:0;font-size:.86em}
+.gdi p.sm{font-size:.76em;color:var(--ink2)}
+.gdi .q{font-size:.88em}
+.gx2{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:.7em;align-items:center}
+.gdi>svg{width:100%;height:auto;max-height:12em;background:#fcfcfd;border:1px solid var(--line);border-radius:8px}
+.ul.sm2{font-size:.82em}
+.gx2 svg{width:100%;height:auto;max-height:13em;background:#fcfcfd;border:1px solid var(--line);border-radius:8px}
+.gx2>div{display:flex;flex-direction:column;gap:.35em}
+.tb.mini{font-size:.78em}.tb.mini td,.tb.mini th{padding:.22em .35em;text-align:center}
+.tb.mini tr.hl{background:#fff6df;font-weight:900}
+.tb.mini.fix td,.tb.mini.fix th{text-align:left}
+.dir{display:grid;gap:.3em}
+.dir div{border-radius:8px;padding:.3em .6em;font-size:.82em}
+.dir b{display:inline-block;margin-right:.5em;font-size:.85em;border-radius:6px;padding:0 .4em;color:#fff}
+.dir .ok{background:var(--ok-soft)}.dir .ok b{background:var(--ok)}
+.dir .no{background:var(--warn-soft)}.dir .no b{background:var(--warn)}
+.more{align-self:flex-end;border:0;background:none;color:var(--chalk);font-weight:900;font-size:.8em;padding:.1em .2em}
 @media print{.top,.dock,.hot{display:none}}
 </style>
 </head>
@@ -315,6 +349,11 @@ function wire(root){
   root.querySelectorAll('[data-pdf="open"]').forEach(a=>{a.href=PDF_URL;});
   root.querySelectorAll('[data-pdf="dl"]').forEach(b=>b.onclick=dlPdf);
   root.querySelectorAll('figure img').forEach(img=>img.onclick=()=>lightbox(img.src,img.alt));
+  const gp=root.querySelector('.gapnav');
+  if(gp){const bs=gp.querySelectorAll('.gl button'),ds=gp.querySelectorAll('.gdi');
+    const sel=k=>{bs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));ds.forEach(d=>d.classList.toggle('on',d.dataset.k===k));};
+    bs.forEach(b=>b.onclick=e=>{e.stopPropagation();sel(b.dataset.k);});sel('1');}
+  root.querySelectorAll('svg[data-g]').forEach(sv=>drawG(sv,JSON.parse(sv.dataset.g)));
   const coef=root.querySelector('.w-coef');
   if(coef){const fb=coef.querySelector('.fb');coef.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{
     coef.querySelectorAll('.cb').forEach(x=>x.classList.toggle('on',x===b));fb.hidden=false;
@@ -344,6 +383,30 @@ function wire(root){
       fb.className='fb '+(ex?'ok':'no');
       fb.innerHTML=ex?'✔ 精確！你是算出來的吧：<b>(4/3, 5/3)</b>。':`你讀到 (${gx}, ${gy})。精確值是 <b>(4/3, 5/3)</b> ≈ (1.33…, 1.66…)。<br>代回去：${gx} + ${gy} = ${Math.round((gx+gy)*1000)/1000}${Math.abs(gx+gy-3)<1e-9?'':'，不等於 3'}。眼睛讀得出「大約」，讀不出「精確」。`;};}
 }
+function drawG(sv,g){
+  const[x0,x1,y0,y1]=g.r,W=240,H=Math.round(240*(y1-y0)/(x1-x0)),P=14,u=(W-2*P)/(x1-x0);
+  const X=x=>P+(x-x0)*u,Y=y=>P+(y1-y)*u,HH=Y(y0)+P;let h='';
+  for(let x=Math.ceil(x0);x<=x1;x++)h+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="#e8e9ef"/>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)h+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#e8e9ef"/>`;
+  if(x0<=0&&x1>=0)h+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="#1c2130" stroke-width="1.6"/>`;
+  if(y0<=0&&y1>=0)h+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="#1c2130" stroke-width="1.6"/>`;
+  for(let x=Math.ceil(x0);x<=x1;x++)if(x&&y0<=0&&y1>=0)h+=`<text x="${X(x)}" y="${Y(0)+11}" font-size="8" text-anchor="middle" fill="#838899">${x<0?'−'+(-x):x}</text>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)if(y&&x0<=0&&x1>=0)h+=`<text x="${X(0)-4}" y="${Y(y)+3}" font-size="8" text-anchor="end" fill="#838899">${y<0?'−'+(-y):y}</text>`;
+  h+=`<clipPath id="cp${++drawG.n}"><rect x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}"/></clipPath><g clip-path="url(#cp${drawG.n})">`;
+  (g.lines||[]).forEach(([a,b,c,col])=>{let p,q;if(Math.abs(b)>1e-9){p=[x0,(c-a*x0)/b];q=[x1,(c-a*x1)/b];}else{p=[c/a,y0];q=[c/a,y1];}
+    h+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="2.6"/>`;});
+  (g.seg||[]).forEach(([a,b,c,d,col,w])=>{h+=`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${col}" stroke-width="${w||2}" ${w===1?'stroke-dasharray="3 3"':''} stroke-linecap="round"/>`;});
+  h+='</g>';
+  (g.pts||[]).forEach(([x,y,t,lab])=>{const cx=X(x),cy=Y(y);
+    if(t==='s')h+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="#1c2130"/>`;
+    else if(t==='w')h+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="#fff" stroke="#1c2130" stroke-width="1.8"/>`;
+    else if(t==='g')h+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#9a6a00"/>`;
+    else if(t==='x')h+=`<path d="M${cx-5},${cy-5}L${cx+5},${cy+5}M${cx+5},${cy-5}L${cx-5},${cy+5}" stroke="#b42318" stroke-width="2.6"/>`;
+    else if(t==='f')h+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#FFD60A" stroke="#1c2130" stroke-width="2"/><path d="M${cx},${cy-5}V${cy-22}" stroke="#1c2130" stroke-width="1.6"/><path d="M${cx},${cy-22}h12v8h-12z" fill="#b4532f"/>`;
+    if(lab){const right=cx<W*0.62;h+=`<text x="${cx+(right?7:-7)}" y="${cy-7}" font-size="9.5" font-weight="700" text-anchor="${right?'start':'end'}" fill="#1c2130" paint-order="stroke" stroke="#fff" stroke-width="3">${lab}</text>`;}});
+  sv.setAttribute('viewBox',`0 0 ${W} ${HH}`);sv.innerHTML=h;
+}
+drawG.n=0;
 function dlPdf(){
   if(!PDF_B64){window.open(PDF_URL,'_blank');return;}
   const bin=atob(PDF_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
