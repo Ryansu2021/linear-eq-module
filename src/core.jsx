@@ -258,9 +258,36 @@ export const placeFeedback = (x, y, tx, ty) => {
 };
 
 // ---------- 版面 ----------
-export const Stage = ({ task, board }) => (
-  <div className="stage"><section className="task card">{task}</section><section className="graph">{board}</section></div>
-);
+// 左欄（題目區）自動放大字級，填滿與右邊坐標平面一樣的高度
+export const Stage = ({ task, board }) => {
+  const sec = React.useRef(null), inn = React.useRef(null), gr = React.useRef(null);
+  useEffect(() => {
+    const S = sec.current, I = inn.current, G = gr.current; if (!S || !I || !G || typeof ResizeObserver === "undefined") return;
+    let raf = 0, busy = false;
+    const fit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (busy) return; busy = true;
+      const twoCol = Math.abs(S.getBoundingClientRect().top - G.getBoundingClientRect().top) < 2 && document.body.classList.contains("lvl-mode");
+      let z = 1;
+      if (twoCol) {
+        const cs = getComputedStyle(S), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        const scr = S.getBoundingClientRect().height / (S.offsetHeight || 1);   // 外層縮放比例
+        const avail = G.getBoundingClientRect().height / scr - pad;
+        const hAt = v => { I.style.zoom = v; return I.getBoundingClientRect().height / scr; };
+        let lo = 1, hi = 2.1;
+        if (hAt(1) >= avail) z = 1;
+        else if (hAt(hi) <= avail) z = hi;
+        else { for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (hAt(m) <= avail) lo = m; else hi = m; } z = lo; }
+      }
+      I.style.zoom = z;
+      busy = false;
+    }); };
+    fit();
+    const ro = new ResizeObserver(() => { if (!busy) fit(); });
+    ro.observe(G); ro.observe(I);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  return <div className="stage"><section className="task card" ref={sec}><div className="task-in" ref={inn}>{task}</div></section><section className="graph" ref={gr}>{board}</section></div>;
+};
 export const Steps = ({ list, cur }) => (
   <ol className="steps">{list.map((t, i) => <li key={t} className={i === cur ? "on" : i < cur ? "past" : ""}>{i < cur ? "✓ " : `${i + 1} `}{t}</li>)}</ol>
 );

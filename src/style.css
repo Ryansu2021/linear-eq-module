@@ -295,3 +295,6 @@ body.map-mode .xp{max-width:none}
 .hero-links .link{font-size:13px;padding:0;color:var(--ink2)}
 @media (max-width:1100px){body.map-mode .hero2{grid-template-columns:minmax(0,1fr) auto}body.map-mode .hero2 .secs{grid-column:1/-1;grid-row:2}}
 @media (max-width:520px){body.map-mode .hero2{grid-template-columns:1fr}.hero-r{align-items:stretch}.hero-links{text-align:center}}
+/* 關卡頁左欄撐滿高度 */
+body.lvl-mode .stage{align-items:stretch}
+body.lvl-mode .stage>.task{display:flex;flex-direction:column}
