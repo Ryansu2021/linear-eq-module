@@ -281,3 +281,17 @@ body.lvl-mode.kb-open main{padding-bottom:0}
 .win-x{background:none;border:none;color:#CBD5E1;font-size:26px;cursor:pointer;padding:0 4px}
 @keyframes winin{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media (max-width:640px){.mini-dot.k-small:not(.on){display:none}}
+
+/* ---- 地圖頁：按鈕移到上方，賽道放大 ---- */
+.nlab2{font-size:13px;font-weight:900;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+body.map-mode .foot2{display:none}
+body.map-mode .hero2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}
+body.map-mode .hero2 .secs{justify-content:center;align-content:center}
+body.map-mode .hero-l{min-width:0}
+body.map-mode .xp{max-width:none}
+.hero-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hero-links{font-size:13px;color:var(--ink2);white-space:nowrap}
+.hero-links a{color:var(--ink2)}
+.hero-links .link{font-size:13px;padding:0;color:var(--ink2)}
+@media (max-width:1100px){body.map-mode .hero2{grid-template-columns:minmax(0,1fr) auto}body.map-mode .hero2 .secs{grid-column:1/-1;grid-row:2}}
+@media (max-width:520px){body.map-mode .hero2{grid-template-columns:1fr}.hero-r{align-items:stretch}.hero-links{text-align:center}}

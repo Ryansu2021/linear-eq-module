@@ -103,6 +103,7 @@ const faceOf = r => {
   return r.short[0];
 };
 const labelOf = r => kindOf(r) === "small" ? "" : r.short;
+const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫直線", t4: "水平與鉛垂線", t5: "畫聯立圖形", t6: "交點就是解" };
 
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
@@ -117,7 +118,7 @@ function RaceTrack({ cur }) {
   const [BW, BH] = useSize(box);
   const n = ROUTES.length;
   // 依畫面大小挑選每列關卡數，讓整條賽道剛好放進一個畫面（不捲動）
-  const RH = 132, R = RH / 2, PX = R + 30, TOP = 82, BOT = 64, MINDX = 92;
+  const RH = 140, R = RH / 2, PX = R + 30, TOP = 82, BOT = 76, MINDX = 96;
   let best = { s: 0, C: 4 };
   if (BW && BH) for (let c = 3; c <= 12; c++) {
     const rws = Math.ceil(n / c), h = TOP + (rws - 1) * RH + BOT, wmin = 2 * PX + (c - 1) * MINDX;
@@ -189,6 +190,7 @@ function RaceTrack({ cur }) {
             : <circle cx={p.x} cy={p.y} r={rr} fill={dn ? col : "#fff"} stroke={col} strokeWidth={big ? 5 : 4} />}
           <text x={p.x} y={p.y + (big ? 7 : 5)} textAnchor="middle" className={"nt" + (big ? " big" : "")} fill={dn ? "#fff" : col}>{dn && k !== "goal" ? "✓" : faceOf(r)}</text>
           {lab && <text x={p.x} y={p.y + rr + 18} textAnchor="middle" className="nlab">{lab}</text>}
+          {TOPIC_NAME[r.id] && <text x={p.x} y={p.y + rr + 35} textAnchor="middle" className="nlab2" fill={col}>{TOPIC_NAME[r.id]}</text>}
         </a>; })}
       {/* 小汽車 */}
       <g ref={carRef} className="car" transform={`translate(${startX},${p0.y})`} aria-hidden="true">
@@ -228,13 +230,14 @@ function CourseMap() {
           <span className="stars">★ {doneN} / {all} 關</span></div>
         <div className="xp"><span style={{ width: (100 * doneN / all) + "%" }} /></div>
       </div>
-      {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
+      <div className="secs">{groups.map(g => { const rs = ROUTES.filter(r => r.grp === g), d = rs.filter(r => isDone(r.id)).length;
+        return <a key={g} href={"#/" + rs[0].id} className={"sec" + (d === rs.length ? " full" : "")} style={{ "--c": GCOL[g] }}><i />{g === "課前" ? "前測" : g === "總結" ? "終點" : g.replace(/ /g, "")}{WORLD[g] === "起點" || WORLD[g] === "終點" ? "" : " " + WORLD[g]}<b>{d === rs.length ? "✓" : `${d}/${rs.length}`}</b></a>; })}</div>
+      <div className="hero-r">
+        {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
+        <div className="hero-links"><a href="#/report">前後測對照</a>・<a href="#/teacher">教師看板</a>・<a href="#/links">連結對照表</a>・<button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button></div>
+      </div>
     </div>
     <RaceTrack cur={cur} />
-    <div className="secs">{groups.map(g => { const rs = ROUTES.filter(r => r.grp === g), d = rs.filter(r => isDone(r.id)).length;
-      return <a key={g} href={"#/" + rs[0].id} className={"sec" + (d === rs.length ? " full" : "")} style={{ "--c": GCOL[g] }}><i />{g === "課前" ? "前測" : g === "總結" ? "終點" : g}　{WORLD[g] === "起點" || WORLD[g] === "終點" ? "" : WORLD[g]}<b>{d === rs.length ? "✓" : `${d}/${rs.length}`}</b></a>; })}</div>
-    <div className="legend"><span><i className="lg big" />主題</span><span><i className="lg small" />練習</span><span><i className="lg test" />測驗關</span><span><i className="lg dn" />已完成</span></div>
-    <div className="row foot"><button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除這台裝置的進度</button></div>
   </div>;
 }
 
