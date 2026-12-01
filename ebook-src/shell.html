@@ -106,7 +106,7 @@ figcaption{font-size:.72em;color:var(--ink3)}
 .chap{justify-content:center}
 .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;margin:.4em 0}
 .big3 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.6em .7em}
-.big3 b{display:block;font-family:var(--f-display);font-size:1.4em;color:var(--accent)}
+.big3 b{display:block;font-family:var(--f-body);font-weight:900;font-size:1.4em;color:var(--accent)}
 .big3 span{font-size:.78em;color:var(--ink2)}
 .cards6{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
 .cards6 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.6em .7em;display:flex;gap:.5em;align-items:center;font-weight:700;font-size:.95em}
@@ -182,6 +182,28 @@ figcaption{font-size:.72em;color:var(--ink3)}
 .toc .ch{font-weight:900;color:var(--accent);font-size:13px;margin:10px 8px 2px}
 .lb img{max-width:96vw;max-height:92vh;border-radius:8px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 @media (max-width:640px){.top .chap{display:none}.tb-bar button.txt{font-size:0;padding:6px 10px}.tb-bar button.txt::first-letter{font-size:16px}}
+.wide .pg{padding:46px 64px 48px;line-height:1.55}
+.wide .pg .rh{left:64px;right:64px}
+.wide figure img{max-height:var(--imgmax,340px)}
+.wide figure.wide img{max-height:var(--imgmax,300px)}
+.wide .route{display:grid;grid-template-columns:1fr 1fr;column-gap:2em}
+.wide .route::before{display:none}
+.wide .cards6{grid-template-columns:1fr 1fr 1fr}
+.wide .cover{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto auto auto 1fr auto;column-gap:2em;align-content:start;background:var(--paper)}
+.wide .cover>*{grid-column:1}
+.wide .cover .cov-art{grid-column:2;grid-row:1/7;align-self:center}
+.wide .cover .cov-art svg{width:100%;margin:0}
+.wide .cover .cov-who{align-self:end}
+.wide .chap{justify-content:center}
+.wide .cov-t{white-space:nowrap}
+.wide .pg:has(>.stack){display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto auto;column-gap:1.6em;align-content:start;align-items:start}
+.wide .pg:has(>.stack)>.kick,.wide .pg:has(>.stack)>.h2{grid-column:1/-1}
+.wide .pg:has(>.stack)>.stack{grid-column:1;grid-row:3}
+.wide .pg:has(>.stack)>figure{grid-column:2;grid-row:3}
+.wide .pg:has(>.stack)>figure img{max-height:var(--imgmax,520px)}
+.wide .endgrid{grid-template-columns:auto 1fr}
+.wide .qr svg{width:11em;height:11em}
+.wide .w-frac{grid-template-columns:auto 1fr}.wide .w-frac svg{width:auto;height:min(15em,300px)}
 @media print{.top,.dock,.hot{display:none}}
 </style>
 </head>
@@ -201,12 +223,13 @@ const SITE="https://ryansu2021.github.io/linear-eq-module/";
 const PDF_URL=SITE+"module-links.pdf";
 const PDF_B64="{{PDF_B64}}";
 (function(){
-const PW=640,PH=780;
+let PW=640,PH=780;const BW=640,BH=780;
 const src=[...document.querySelectorAll('#src > .pg')];
 const N=src.length;
 const book=document.getElementById('book'),stage=document.getElementById('stage');
 const L=book.querySelector('.slot.L'),R=book.querySelector('.slot.R');
 let spread=true,cur=0,busy=false,userMode=null;
+try{const m=localStorage.getItem('lemBook.mode');if(m==='1')userMode=true;else if(m==='0')userMode=false;}catch(e){}
 try{const s=localStorage.getItem('lemBook.p');if(s!==null)cur=+s||0;}catch(e){}
 const h=location.hash.match(/p=(\d+)/);if(h)cur=Math.max(0,Math.min(N-1,+h[1]-1));
 function decideMode(){const w=stage.clientWidth,hh=stage.clientHeight;const auto=(w/hh)>1.15&&w>=820;return userMode===null?auto:userMode;}
@@ -222,7 +245,7 @@ function pageEl(i){
 }
 function fit(pageWrap){
   const p=pageWrap.querySelector('.pg');if(!p)return;
-  let lo=.6,hi=1.4,f=1;
+  let lo=.6,hi=book.classList.contains('wide')?2.2:1.4,f=1;
   const pad=parseFloat(getComputedStyle(p).paddingBottom)||0,mg=p.querySelector('.fb,.rv')?30:0;
   const ch=()=>{let m=0;for(const c of p.children){if(c.classList.contains('folio')||c.classList.contains('rh'))continue;m=Math.max(m,c.offsetTop+c.offsetHeight);}return m+pad;};
   const over=()=>ch()>p.clientHeight-mg+1||p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1;
@@ -238,8 +261,13 @@ function fit(pageWrap){
 }
 function mount(slot,i){slot.innerHTML='';const el=pageEl(i);slot.appendChild(el);wire(el);fit(el);return el;}
 function scale(){
-  const w=stage.clientWidth,hh=stage.clientHeight;const bw=(spread?2:1)*PW;
-  const s=Math.min((w-24)/bw,(hh-12)/PH);
+  const w=stage.clientWidth,hh=stage.clientHeight;
+  // 單頁：頁面比例跟著螢幕走，橫向時像簡報一樣滿版
+  if(spread){PW=BW;PH=BH;}else{const asp=(w-16)/(hh-8);PH=asp>=1?720:BH;PW=Math.round(Math.max(asp>=1?720:560,Math.min(PH*2.2,PH*asp)));}
+  book.style.setProperty('--PW',PW+'px');book.style.setProperty('--PH',PH+'px');
+  book.classList.toggle('wide',!spread&&PW/PH>1.15);
+  const bw=(spread?2:1)*PW;
+  const s=spread?Math.min((w-24)/bw,(hh-12)/PH):Math.min((w-16)/bw,(hh-8)/PH);
   book.style.width=bw+'px';book.style.height=PH+'px';
   book.style.transform=`translate(${-bw*s/2}px,${-PH*s/2}px) scale(${s})`;
 }
@@ -331,7 +359,7 @@ document.getElementById('bPrev').onclick=()=>flip(-1);document.getElementById('b
 document.getElementById('hotL').onclick=()=>flip(-1);document.getElementById('hotR').onclick=()=>flip(1);
 document.getElementById('bToc').onclick=toc;
 document.getElementById('bSite').onclick=()=>window.open(SITE,'_blank');
-document.getElementById('bMode').onclick=()=>{userMode=!spread;render();};
+document.getElementById('bMode').onclick=()=>{userMode=!spread;try{localStorage.setItem('lemBook.mode',userMode?'1':'0');}catch(e){}render();};
 document.getElementById('bFs').onclick=()=>{const d=document;if(!d.fullscreenElement)d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();else d.exitFullscreen();};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.querySelector('.ov')){if(e.key==='Escape')document.querySelector('.ov').remove();return;}
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();flip(1);}
