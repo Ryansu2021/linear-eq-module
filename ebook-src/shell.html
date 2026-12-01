@@ -238,6 +238,7 @@ figcaption{font-size:.72em;color:var(--ink3)}
 .dir .ok{background:var(--ok-soft)}.dir .ok b{background:var(--ok)}
 .dir .no{background:var(--warn-soft)}.dir .no b{background:var(--warn)}
 .more{align-self:flex-end;border:0;background:none;color:var(--chalk);font-weight:900;font-size:.8em;padding:.1em .2em}
+.nw{white-space:nowrap}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.8em;margin:0 .08em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
 .fr>span:last-child{padding:0 .12em}
@@ -300,11 +301,11 @@ function mount(slot,i){slot.innerHTML='';const el=pageEl(i);slot.appendChild(el)
 function scale(){
   const w=stage.clientWidth,hh=stage.clientHeight;
   // 單頁：頁面比例跟著螢幕走，橫向時像簡報一樣滿版
-  if(spread){PW=BW;PH=BH;}else{const asp=(w-16)/(hh-8);PH=asp>=1?720:BH;PW=Math.round(Math.max(asp>=1?720:560,Math.min(PH*2.2,PH*asp)));}
+  if(spread){const asp=(w-16)/(hh-8);PH=BH;PW=Math.round(Math.max(480,Math.min(PH*1.1,PH*asp/2)));}else{const asp=(w-16)/(hh-8);PH=asp>=1?720:BH;PW=Math.round(Math.max(asp>=1?720:560,Math.min(PH*2.2,PH*asp)));}
   book.style.setProperty('--PW',PW+'px');book.style.setProperty('--PH',PH+'px');
   book.classList.toggle('wide',!spread&&PW/PH>1.15);
   const bw=(spread?2:1)*PW;
-  const s=spread?Math.min((w-24)/bw,(hh-12)/PH):Math.min((w-16)/bw,(hh-8)/PH);
+  const s=Math.min((w-16)/bw,(hh-8)/PH);
   book.style.width=bw+'px';book.style.height=PH+'px';
   book.style.transform=`translate(${-bw*s/2}px,${-PH*s/2}px) scale(${s})`;
 }
@@ -384,7 +385,7 @@ function wire(root){
       svg.querySelector('.gs').innerHTML=`<circle cx="${X(gx)}" cy="${Y(gy)}" r="5" fill="#9a6a00"/>`;svg.querySelector('.ans').setAttribute('opacity','1');
       const ex=Math.abs(gx-4/3)<1e-6&&Math.abs(gy-5/3)<1e-6;
       fb.className='fb '+(ex?'ok':'no');
-      fb.innerHTML=ex?'✔ 精確！你是算出來的吧：<b>('+FR(4,3)+', '+FR(5,3)+')</b>。':`你讀到 (${gx}, ${gy})。精確值是 <b>(${FR(4,3)}, ${FR(5,3)})</b> ≈ (1.33…, 1.66…)。<br>代回去：${gx} + ${gy} = ${Math.round((gx+gy)*1000)/1000}${Math.abs(gx+gy-3)<1e-9?'':'，不等於 3'}。眼睛讀得出「大約」，讀不出「精確」。`;};}
+      fb.innerHTML=ex?'✔ 精確！你是算出來的吧：<b class="nw">('+FR(4,3)+', '+FR(5,3)+')</b>。':`你讀到 (${gx}, ${gy})。精確值是 <b class="nw">(${FR(4,3)}, ${FR(5,3)})</b> ≈ (1.33…, 1.66…)。<br>代回去：${gx} + ${gy} = ${Math.round((gx+gy)*1000)/1000}${Math.abs(gx+gy-3)<1e-9?'':'，不等於 3'}。眼睛讀得出「大約」，讀不出「精確」。`;};}
 }
 function drawG(sv,g){
   const[x0,x1,y0,y1]=g.r,W=240,H=Math.round(240*(y1-y0)/(x1-x0)),P=14,u=(W-2*P)/(x1-x0);
