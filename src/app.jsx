@@ -146,7 +146,18 @@ const demoRows = () => {
   }
   return rows;
 };
+const TEACHER_URL = "https://script.google.com/macros/s/AKfycbzTl5UzqsBGo24NN8PW_y8PySSU_XoGNatjTRDN4dJxJlJOy98c2UODnI2XO-vHWeP_3w/exec";
 function Teacher() {
+  if (!location.search.includes("demo")) return <div className="card narrow">
+    <h2>教師看板</h2>
+    <p className="lead">教師看板用 Google 帳號登入，不需要密碼。只有課程擁有者的帳號打得開，學生拿到網址也看不到資料。</p>
+    <div className="row"><a className="btn btn-main" href={TEACHER_URL} target="_blank" rel="noopener">用 Google 帳號開啟教師看板 →</a></div>
+    <p className="sub">若打開後顯示「無法開啟檔案」，通常是瀏覽器同時登入了多個 Google 帳號：請改用無痕視窗只登入教師帳號，或在 Google 帳號選單把教師帳號切成預設帳號。</p>
+    <p className="sub">想先看看看板長什麼樣子：<a href="?demo=1#/teacher">範例資料</a></p>
+  </div>;
+  return <TeacherDemo />;
+}
+function TeacherDemo() {
   const [url, setUrl] = useState(getGasUrl());
   const [key, setKey] = useState(() => { try { return localStorage.getItem("lem-key") || ""; } catch (e) { return ""; } });
   const [rows, setRows] = useState(null);

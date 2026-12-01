@@ -145,3 +145,4 @@ h3{font-size:17px;margin:0 0 8px}
 .prog{height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden;margin:4px 0}
 .prog span{display:block;height:100%;background:var(--pri)}
 body.kb-open main{padding-bottom:360px}
+.btn{text-decoration:none}

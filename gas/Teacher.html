@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta charset="utf-8">
+<style>
+:root{--bg:#FBFCFE;--line:#CBD5E1;--ink:#1F2937;--ink2:#475569;--pri:#1D4ED8;--acc:#C2410C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+h1{font-size:22px;margin:0 0 4px}h3{margin:0 0 10px;font-size:17px}
+.sub{font-size:14px;color:var(--ink2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+button,select{font:inherit;font-weight:700;min-height:42px;padding:6px 16px;border-radius:10px;border:2px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer}
+button.main{background:var(--pri);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.bar{grid-template-columns:1fr!important}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.kpi b{font-size:32px;color:var(--pri)}.kpi b.small{font-size:17px;color:var(--acc)}.kpi span{font-size:14px;color:var(--ink2)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:220px 1fr 1fr;gap:10px;align-items:center;font-size:14px}
+.bt{position:relative;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
+.bt span{position:absolute;left:0;top:0;bottom:0}.b-pre{background:#94A3B8}.b-post{background:var(--pri)}
+.bt em{position:relative;font-style:normal;font-size:13px;padding-left:6px;font-weight:700;line-height:22px}
+.stucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:640px;overflow:auto}
+.stu{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.stu.attn{border:3px solid #B91C1C}.stu.miss{border-style:dashed}
+.flag{color:#B91C1C;font-weight:800}.flag2{color:var(--ink2);font-weight:700}
+.prog{height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden;margin:4px 0}.prog span{display:block;height:100%;background:var(--pri)}
+.err{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:10px;padding:10px 14px;font-weight:600}
+</style></head>
+<body><div class="wrap">
+<div class="card"><h1>教師看板：前後測結果</h1>
+  <div class="sub">二元一次聯立方程式的幾何意義・已用 Google 帳號登入，每 30 秒自動更新。<span id="cnt"></span></div>
+  <div class="row"><button class="main" onclick="load()">立即更新</button><button onclick="csv()">匯出 CSV</button><select id="cls" onchange="render()"><option value="">全部班級</option></select></div>
+  <div id="err"></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h3>各題答對率：前測 → 後測</h3><div class="bars" id="bars"></div></div>
+<div class="stucards" id="stus"></div>
+</div>
+<script>
+var TOPIC={i1:"找解並描點（主題Ⅰ、Ⅱ）",i2:"用兩個解畫直線（主題Ⅲ）",i3:"水平線與鉛垂線（主題Ⅳ）",i4:"畫兩條直線（主題Ⅴ、Ⅵ）",i5:"點在線上，求係數",i6:"通過原點",i7:"點在線上，求坐標",i8:"聯立方程式的解，求係數"};
+var POST_OF={i1:"post/a",i5:"post/a",i6:"post/a",i7:"post/a",i8:"post/a",i2:"post/b",i3:"post/c",i4:"post/d"};
+var IDS=Object.keys(TOPIC), ROWS=[], LIST=[];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){google.script.run.withSuccessHandler(function(r){ROWS=r.map(function(x){x.items=typeof x.items==="string"?JSON.parse(x.items||"{}"):(x.items||{});return x});document.getElementById("err").innerHTML="";fillCls();render();})
+ .withFailureHandler(function(e){document.getElementById("err").innerHTML='<div class="err">讀取失敗：'+esc(e.message)+'</div>';}).getRows();}
+function fillCls(){var s=document.getElementById("cls"),cur=s.value,c={};ROWS.forEach(function(r){c[r.cls]=1});s.innerHTML='<option value="">全部班級</option>'+Object.keys(c).sort().map(function(k){return'<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join("");}
+function rate(a){return a.length?Math.round(a.reduce(function(s,v){return s+v},0)/a.length*100):null}
+function postOf(s,i){var t=s.tests[POST_OF[i]];return t?(t.items[i]||0):undefined}
+function render(){
+ var cls=document.getElementById("cls").value, R=ROWS.filter(function(r){return!cls||r.cls===cls}), stu={};
+ R.forEach(function(r){var k=r.cls+"-"+r.seat;stu[k]=stu[k]||{cls:r.cls,seat:r.seat,name:r.name,tests:{},last:r.ts};var p=stu[k].tests[r.test];if(!p||p.ts<r.ts)stu[k].tests[r.test]=r;if(r.ts>stu[k].last)stu[k].last=r.ts;if(r.name)stu[k].name=r.name;});
+ LIST=Object.keys(stu).map(function(k){return stu[k]}).sort(function(a,b){return(a.cls+String(a.seat).padStart(3,"0")).localeCompare(b.cls+String(b.seat).padStart(3,"0"))});
+ document.getElementById("cnt").textContent="　共 "+R.length+" 筆紀錄。";
+ var preAll=[],postAll=[];LIST.forEach(function(s){if(s.tests.pre)IDS.forEach(function(i){preAll.push(s.tests.pre.items[i]||0)});IDS.forEach(function(i){var v=postOf(s,i);if(v!==undefined)postAll.push(v)})});
+ var ir=IDS.map(function(i){return{i:i,pre:rate(LIST.filter(function(s){return s.tests.pre}).map(function(s){return s.tests.pre.items[i]||0})),post:rate(LIST.map(function(s){return postOf(s,i)}).filter(function(v){return v!==undefined}))}});
+ var w=ir.filter(function(r){return r.post!==null}).sort(function(a,b){return a.post-b.post})[0]||ir.filter(function(r){return r.pre!==null}).sort(function(a,b){return a.pre-b.pre})[0];
+ var dash=function(v){return v===null?"—":v};
+ document.getElementById("kpis").innerHTML='<div class="kpi"><b>'+LIST.length+'</b><span>回傳人數</span></div><div class="kpi"><b>'+dash(rate(preAll))+'%</b><span>前測平均答對率</span></div><div class="kpi"><b>'+dash(rate(postAll))+'%</b><span>後測平均答對率（已做的題）</span></div><div class="kpi"><b class="small">'+(w?TOPIC[w.i]:"—")+'</b><span>最需要加強的題目</span></div>';
+ document.getElementById("bars").innerHTML=ir.map(function(r){return'<div class="bar"><span>'+TOPIC[r.i]+'</span><span class="bt"><span class="b-pre" style="width:'+(r.pre||0)+'%"></span><em>前 '+dash(r.pre)+'%</em></span><span class="bt"><span class="b-post" style="width:'+(r.post||0)+'%"></span><em>後 '+dash(r.post)+'%</em></span></div>'}).join("");
+ document.getElementById("stus").innerHTML=LIST.map(function(s){var pre=s.tests.pre,post=IDS.map(function(i){return postOf(s,i)}),pd=post.filter(function(v){return v!==undefined}),pr=rate(pd);
+  var miss=["post/a","post/b","post/c","post/d"].filter(function(t){return!s.tests[t]}).length,attn=pd.length>=3&&pr<60,up=IDS.filter(function(i,k){return pre&&!pre.items[i]&&post[k]===1}).length;
+  return'<div class="stu'+(attn?" attn":"")+(miss?" miss":"")+'"><div><b>'+esc(s.cls)+"-"+esc(s.seat)+"</b> "+esc(s.name)+'</div><div>前測 '+(pre?IDS.filter(function(i){return pre.items[i]}).length+"/8":"未做")+'　後測 '+(pd.length?pd.filter(function(v){return v}).length+"/"+pd.length:"未做")+'</div><div class="prog"><span style="width:'+(pd.length/8*100)+'%"></span></div><div class="sub">進步 '+up+' 題・最後活動 '+esc(String(s.last).slice(5,16).replace("T"," "))+'</div>'+(attn?'<div class="flag">需關注：後測答對率 '+pr+'%</div>':"")+(miss?'<div class="flag2">後測未完成 '+miss+' 份</div>':"")+'</div>'}).join("");
+}
+function csv(){var head=["班級","座號","姓名","前測得分"].concat(IDS.map(function(i){return"前測"+i}),IDS.map(function(i){return"後測"+i}),["後測得分","後測已做題數"]);
+ var lines=LIST.map(function(s){var pre=s.tests.pre,post=IDS.map(function(i){return postOf(s,i)});return[s.cls,s.seat,s.name,pre?IDS.filter(function(i){return pre.items[i]}).length:""].concat(IDS.map(function(i){return pre?(pre.items[i]||0):""}),post.map(function(v){return v===undefined?"":v}),[post.filter(function(v){return v===1}).length,post.filter(function(v){return v!==undefined}).length]).join(",")});
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+[head.join(",")].concat(lines).join("\n")],{type:"text/csv"}));a.download="前後測結果.csv";a.click();}
+load();setInterval(load,30000);
+</script></body></html>

@@ -20,7 +20,9 @@
 ## 功能
 - 單一 HTML 檔，不需網路資源（React 已打包在檔案內），離線可用。
 - 學生進度自動存在裝置上，重新整理可接續。
-- 前測、後測結果回傳 Google 試算表（`gas/Code.gs`），教師看板 `#/teacher` 以 KPI 圖卡呈現全班前後測、各題答對率、需關注學生，可匯出 CSV。
+- 前測、後測結果回傳 Google 試算表（`gas/Code.gs`）。
+- 教師看板（`gas/Teacher.html`）由 Apps Script 提供，用 Google 帳號登入、不需密碼：以 KPI 圖卡呈現全班前後測、各題答對率、需關注學生，可匯出 CSV。
+  - 同一份程式兩個部署作業：學生回傳用（所有人可存取，只收資料）、教師看板用（只有我自己）。
 
 ## 原始碼
 `src/` 為 JSX 原始碼，以 esbuild 打包成 `index.html`（見 `src/build.sh`）。
