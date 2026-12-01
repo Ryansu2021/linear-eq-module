@@ -24,13 +24,23 @@ button.main{background:var(--pri);color:#fff}
 .stu.attn{border:3px solid #B91C1C}.stu.miss{border-style:dashed}
 .flag{color:#B91C1C;font-weight:800}.flag2{color:var(--ink2);font-weight:700}
 .prog{height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden;margin:4px 0}.prog span{display:block;height:100%;background:var(--pri)}
+input{font:inherit;min-height:42px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);min-width:240px}
+.hide{display:none!important}
+.ok{background:#ECFDF3;border:1px solid #86EFAC;color:#14532D;border-radius:10px;padding:10px 14px;font-weight:600}
 .err{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:10px;padding:10px 14px;font-weight:600}
 </style></head>
-<body><div class="wrap">
+<body>
+<div class="wrap" id="login"><div class="card" style="max-width:520px;margin:40px auto">
+  <h1>教師看板</h1><div class="sub">二元一次聯立方程式的幾何意義・請輸入訪客密碼</div>
+  <form class="row" onsubmit="event.preventDefault();PW=document.getElementById('pw').value;try{sessionStorage.setItem('lem-tpw',PW)}catch(e){};start()">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="訪客密碼"><button class="main">進入</button></form>
+  <div id="lerr"></div></div></div>
+<div class="wrap hide" id="dash">
 <div class="card"><h1>教師看板：前後測結果</h1>
-  <div class="sub">二元一次聯立方程式的幾何意義・已用 Google 帳號登入，每 30 秒自動更新。<span id="cnt"></span></div>
-  <div class="row"><button class="main" onclick="load()">立即更新</button><button onclick="csv()">匯出 CSV</button><select id="cls" onchange="render()"><option value="">全部班級</option></select></div>
-  <div id="err"></div>
+  <div class="sub">二元一次聯立方程式的幾何意義・<span id="who"></span>每 30 秒自動更新。<span id="cnt"></span></div>
+  <div class="row"><button class="main" onclick="load()">立即更新</button><button onclick="csv()">匯出 CSV</button><button id="setpw" class="hide" onclick="document.getElementById('pwrow').classList.toggle('hide')">設定訪客密碼</button><button id="logout" class="hide" onclick="logout()">登出</button><select id="cls" onchange="render()"><option value="">全部班級</option></select></div>
+  <form id="pwrow" class="row hide" onsubmit="event.preventDefault();setPw()"><input id="newpw" type="password" autocomplete="new-password" placeholder="新的訪客密碼（至少 8 個字元）"><button class="main">儲存</button><span class="sub">給其他老師試用時告訴他們這組密碼；換新密碼後舊的立即失效。</span></form>
+  <div id="err"></div><div id="okmsg"></div>
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="card"><h3>各題答對率：前測 → 後測</h3><div class="bars" id="bars"></div></div>
@@ -42,7 +52,7 @@ var POST_OF={i1:"post/a",i5:"post/a",i6:"post/a",i7:"post/a",i8:"post/a",i2:"pos
 var IDS=Object.keys(TOPIC), ROWS=[], LIST=[];
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function load(){google.script.run.withSuccessHandler(function(r){ROWS=r.map(function(x){x.items=typeof x.items==="string"?JSON.parse(x.items||"{}"):(x.items||{});return x});document.getElementById("err").innerHTML="";fillCls();render();})
- .withFailureHandler(function(e){document.getElementById("err").innerHTML='<div class="err">讀取失敗：'+esc(e.message)+'</div>';}).getRows();}
+ .withFailureHandler(function(e){document.getElementById("err").innerHTML='<div class="err">讀取失敗：'+esc(e.message)+'</div>';}).getRows(PW);}
 function fillCls(){var s=document.getElementById("cls"),cur=s.value,c={};ROWS.forEach(function(r){c[r.cls]=1});s.innerHTML='<option value="">全部班級</option>'+Object.keys(c).sort().map(function(k){return'<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join("");}
 function rate(a){return a.length?Math.round(a.reduce(function(s,v){return s+v},0)/a.length*100):null}
 function postOf(s,i){var t=s.tests[POST_OF[i]];return t?(t.items[i]||0):undefined}
@@ -64,5 +74,20 @@ function render(){
 function csv(){var head=["班級","座號","姓名","前測得分"].concat(IDS.map(function(i){return"前測"+i}),IDS.map(function(i){return"後測"+i}),["後測得分","後測已做題數"]);
  var lines=LIST.map(function(s){var pre=s.tests.pre,post=IDS.map(function(i){return postOf(s,i)});return[s.cls,s.seat,s.name,pre?IDS.filter(function(i){return pre.items[i]}).length:""].concat(IDS.map(function(i){return pre?(pre.items[i]||0):""}),post.map(function(v){return v===undefined?"":v}),[post.filter(function(v){return v===1}).length,post.filter(function(v){return v!==undefined}).length]).join(",")});
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+[head.join(",")].concat(lines).join("\n")],{type:"text/csv"}));a.download="前後測結果.csv";a.click();}
-load();setInterval(load,30000);
+var PW="";try{PW=sessionStorage.getItem("lem-tpw")||""}catch(e){}
+var TIMER=null;
+function start(){
+ google.script.run.withSuccessHandler(function(r){r=JSON.parse(r);
+  if(!r.ok){document.getElementById("login").classList.remove("hide");document.getElementById("dash").classList.add("hide");
+   document.getElementById("lerr").innerHTML=PW?'<div class="err">密碼不正確。</div>':"";return;}
+  document.getElementById("login").classList.add("hide");document.getElementById("dash").classList.remove("hide");
+  document.getElementById("who").textContent=r.owner?"已用課程擁有者的 Google 帳號登入"+(r.hasGuest?"（訪客密碼已設定）":"（尚未設定訪客密碼）")+"・":"訪客模式・";
+  document.getElementById("setpw").classList.toggle("hide",!r.owner);document.getElementById("logout").classList.toggle("hide",!!r.owner);
+  load();if(!TIMER)TIMER=setInterval(load,30000);})
+ .withFailureHandler(function(e){document.getElementById("lerr").innerHTML='<div class="err">'+esc(e.message)+'</div>';}).amITeacher(PW);}
+function setPw(){var el=document.getElementById("newpw"),p=el.value;if(!p)return;
+ google.script.run.withSuccessHandler(function(r){el.value="";document.getElementById("pwrow").classList.add("hide");document.getElementById("okmsg").innerHTML='<div class="ok">訪客密碼已更新，舊密碼立即失效。</div>';start();})
+ .withFailureHandler(function(e){document.getElementById("err").innerHTML='<div class="err">'+esc(e.message)+'</div>';}).setGuestPassword(p);}
+function logout(){PW="";try{sessionStorage.removeItem("lem-tpw")}catch(e){};location.reload();}
+start();
 </script></body></html>
