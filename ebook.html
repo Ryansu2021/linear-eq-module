@@ -662,7 +662,7 @@ const JOIN = INTON ? CFG.互動網址+(CFG.互動網址.includes('?')?'&':'?')+'
 const WALL = INTON ? '研習互動頁' : 'Padlet';
 const SLIDO = INTON ? '用手機打開研習互動頁作答（整場同一個連結）。' : (TEACH?'Slido 作答：[活動代碼]':'到 Slido 作答，代碼看投影畫面。');
 const PADLET = INTON ? '用手機在研習互動頁送出，答案會即時出現在投影畫面。' : (TEACH?'Padlet：[短網址]':'Padlet 連結看投影畫面。');
-const MISSING = INTON?[]:['互動網址'];
+const MISSING = [];
 const MEMO_KEY = 'memo_'+(CFG.場次代號||'')+'_';
 const memoGet = id=>{ try{ return localStorage.getItem(MEMO_KEY+id)||''; }catch(e){ return ''; } };
 if(typeof document!=='undefined') document.addEventListener('input',e=>{ const t=e.target; if(t && t.dataset && t.dataset.memo!=null){ try{ localStorage.setItem(MEMO_KEY+t.dataset.memo,t.value); }catch(err){} } });
@@ -721,8 +721,8 @@ const ACT = {
  two:  {id:'two',  type:'vote',q:'猜測：一條直線上，有幾個點？',opts:['2 個','很多個','無限多個']},
  read: {id:'read', type:'text',q:'用眼睛讀：藍線 x + y = 3 和橘線 2x − y = 1 的交點大約是？'},
  take: {id:'take', type:'text',q:'回到班上：我會先用網頁的哪一關？為什麼？'}};
-const ACTS = Object.values(ACT);
-const ACTN = AFTER ? N('研習現場用手機作答的題目。') : INTON ? N('用手機在研習互動頁作答（整場同一個連結）。') : N(SLIDO);
+const ACTS = [];   /* 線上課：不用手機作答 */
+const ACTN = AFTER ? N('先想一想，再翻下一頁看揭曉。') : N('💬 線上課：先在心裡猜，或把猜測打在會議聊天室；講師翻到下一頁揭曉。');
 
 /* ---------- 引擎需要、這本書用不到的資料 ---------- */
 const BANK = [];
@@ -804,11 +804,11 @@ const pg二 = u=>[
    '<b>迷思②③</b>　黑白子對比，加上「(−8, 7) 沒擺棋子，也在線上」',
    '<b>迷思③</b>　用「最多能拿掉幾顆」反過來問兩點決定直線',
    '<b>迷思⑤⑥</b>　先排出水平線、先看到交點，再命名、再計算'])]),
- ASK(tx(u,'先猜：一條直線上，有幾個點？',[W('學生畫直線時，常常只描兩個點就連起來。'),W(`<b>猜測</b>：在 ${EQ('x + 2y = 6')} 的圖形上，有幾個點？`),ACTN],'操作｜手機作答 1′'),{acts:[ACT.two]}),
+ ASK(tx(u,'先猜：一條直線上，有幾個點？',[W('學生畫直線時，常常只描兩個點就連起來。'),W(`<b>猜測</b>：在 ${EQ('x + 2y = 6')} 的圖形上，有幾個點？`),ACTN],'操作｜聊天室 1′')),
  REV(tx(u,'黑白子：解會排成一直線',[IM('t2','網頁主題Ⅱ：黑子是解、白子不是',.42),
    W(`解放黑子、不是解放白子。只看黑子，學生自己說出「排成一直線」。再問：${PT('−8','7')} 沒有擺棋子，它是不是解？`),
    KEY('直接教「兩點連一線」','反過來問「最多能拿掉幾顆」，學生自己發現兩點就夠')]),
-   '揭曉：直線上有無限多個點','剛才猜：一條直線上，有幾個點？',{acts:[ACT.two]}),
+   '揭曉：直線上有無限多個點','剛才猜：一條直線上，有幾個點？'),
  tx(u,'順序和課本相反：先看到，再命名',[IM('t4','網頁主題Ⅳ：照卡片擺棋子，再命名',.38),
    TB(['','順序'],[['課本',`先給 ${EQ('y = 3')} → 再畫`],['模組','先排棋子 → 看到水平線 → 再命名、驗證']]),
    W(`學生是<b>自己看到</b> ${EQ('y = 3')} 的。交點也一樣：先看到兩條線交在 ${PT(2,1)}，再用消去法算出來比對。`)])
@@ -841,10 +841,10 @@ const pg三 = u=>[
    W('每個缺口都用<b>一題、一張圖</b>說明；能在網頁補的，第四段會對照。')]),
  tx(u,'八個缺口：點一項看看',[RAW('<p class="lhint">點選任何一項，右邊就會出現題目、例子和圖形的簡要說明；詳細內容在後面各頁。</p>'),GAPNAV()]),
  ASK(tx(u,'缺口 1・先猜：係數是不是點？',[W(`${EQ('2x + 3y = 6')} 的圖形，會經過 ${PT(2,3)} 嗎？`),
-   RAW(`<div class="lrow">${gsvg({r:[-1,4,-1,4],lines:[[2,3,6,'#2459b8']]})}<div class="lnote">模組把「係數當坐標」列為迷思④，六節課裡卻沒有一個環節去製造這個衝突。</div></div>`),ACTN],'操作｜手機作答 1′'),{acts:[ACT.coef]}),
+   RAW(`<div class="lrow">${gsvg({r:[-1,4,-1,4],lines:[[2,3,6,'#2459b8']]})}<div class="lnote">模組把「係數當坐標」列為迷思④，六節課裡卻沒有一個環節去製造這個衝突。</div></div>`),ACTN],'操作｜聊天室 1′')),
  REV(tx(u,'缺口 1・係數當坐標：列了，卻沒有活動',[RAW(`<div class="lrow">${gsvg(GAPS[0][3])}<div class="lnote">把 x = 2、y = 3 代入：2×2 + 3×3 = 13，不等於 6。<br>這條線真正經過的是 ${PT(3,0)}、${PT(0,2)}。</div></div>`),
    KEY('係數 (2, 3) 就是點','能讓式子成立的 (x, y) 才是點：先讓學生點，再代入回饋')]),
-   '揭曉：2x + 3y = 6 不經過 (2, 3)','剛才猜：2x + 3y = 6 的圖形，會經過 (2, 3) 嗎？',{acts:[ACT.coef]}),
+   '揭曉：2x + 3y = 6 不經過 (2, 3)','剛才猜：2x + 3y = 6 的圖形，會經過 (2, 3) 嗎？'),
  tx(u,'缺口 2・描點本身，可能就是卡點',[ST([['1 / 9','','試行後測：畫水平線、鉛垂線的題目，9 人只有 1 人答對','',C.red]]),
    W('棋盤活動需要學生<b>本來就會描點</b>，但模組沒有前置診斷，迷思①只是隱含處理。'),
    KEYG('不懂「水平、鉛垂」','連 (−4, 2) 都描不準：基本描點能力要先確認')]),
@@ -911,7 +911,7 @@ const pg八 = u=>[
  ASK(tx(u,'出發：打開新版網頁',[RAW(`<div class="lend"><div class="lqr">${QRS}<b>課程網頁</b><span>學生用平板掃描</span></div>
    <div class="lendr"><a class="lbtn big" href="${SITE}" target="_blank" rel="noopener">🏁 打開賽道地圖 →</a><p class="lurl">ryansu2021.github.io/linear-eq-module</p>
    <a class="lbtn ghost" href="${PDF_URL}" target="_blank" rel="noopener">📄 互動連結版 PDF（手冊 38 頁＋QR Code）</a>
-   <p class="lnote">教師看板：網頁 → 「教師看板」。其他老師試用請向課程擁有者索取訪客密碼。</p></div></div>`),ACTN],'操作｜文字雲 1′'),{acts:[ACT.take],talk:1})
+   <p class="lnote">教師看板：網頁 → 「教師看板」。其他老師試用請向課程擁有者索取訪客密碼。</p></div></div>`),ACTN],'操作｜聊天室 1′'),{talk:1})
 ];
 
 /* ---------- 帶回去的東西（依路線自動列出） ---------- */
@@ -947,12 +947,12 @@ APPX = TEACH ? pgAppendix(ui('附錄')) : [];
 
 const TN = {
  '代數表徵轉到幾何表徵的關鍵單元':'先請老師翻一下最前面的原始手冊，再進入分析。',
- '先猜：一條直線上，有幾個點？':'開始互動 two，約 40 秒。',
- '缺口 1・先猜：係數是不是點？':'開始互動 coef。先不解釋，揭曉頁再代入。',
+ '先猜：一條直線上，有幾個點？':'請老師在聊天室打出猜測，約 40 秒。',
+ '缺口 1・先猜：係數是不是點？':'請老師在聊天室回答「會／不會」。先不解釋，揭曉頁再代入。',
  '缺口 3・「往 (2, 1) 靠近」到底在看什麼？':'現場拖動拉桿，從 x = −1 拖到 x = 3，請老師注意「相差」那一欄。',
  '缺口 4・交點都是整數，代數就沒有必要':'請一位老師說出讀圖的答案，填進去按「對照」。',
  '八個缺口，網頁補到哪裡？':'點表格裡的連結，直接打開網頁的那一關示範。',
- '出發：打開新版網頁':'開始互動 take（文字雲）。'
+ '出發：打開新版網頁':'請老師在聊天室打一句：回班上先用哪一關。'
 };
 
 /* ---------- 本書互動元件（事件委派：頁面重畫也有效） ---------- */
@@ -1022,7 +1022,7 @@ const STUVIS_KEY='stuVis_'+(CFG.場次代號||'');
 let VIS_OV = (STU_VIS&&typeof STU_VIS==='object') ? STU_VIS : {};
 if(TEACH){ try{ VIS_OV=JSON.parse(localStorage.getItem(STUVIS_KEY)||'{}')||{}; }catch(e){ VIS_OV={}; } }
 let PREVIEW_STU=false;
-const stuHide = p=> VIS_OV[p.id]!=null ? !!VIS_OV[p.id] : !!p.rev;
+const stuHide = p=> VIS_OV[p.id]!=null ? !!VIS_OV[p.id] : false;   /* 線上課：揭曉頁預設不遮（講師仍可在 👁 分享版逐頁設定） */
 /* 揭曉跟著這一堂課（11/23，對照簡報牌庫）：講師一頁一頁往後翻過的「請看投影」頁，分享版跟著解鎖。解鎖不存在學員裝置，每次照講師送來的清單（BODY 索引）重算 */
 const SH_KEY='shGone_'+(CFG.場次代號||'');
 let SH_GONE=new Set(), SH_ALL=false; const SH_UNL=new Set();
@@ -1064,7 +1064,7 @@ const MODS = {}; UKEYS.forEach(k=>MODS[k]=BODY.filter(p=>p.u!=null&&UNITS[p.u][5
 const LAYERS=[];
 const UMIN = {'PDF':[5,3],'一':[5,3],'二':[5,3],'三':[15,10],'四':[10,6],'五':[5,3],'八':[2,2],'包':[2,1]};
 const UCOL = {'PDF':'#475569','一':'#0f766e','二':'#0f766e','三':'#a5520b','四':'#1d4ed8','五':'#1d4ed8','八':'#475569','包':'#475569','庫':'#475569','附錄':'#475569'};
-const UICO = {'PDF':'📖','一':'','二':'📱','三':'📱','四':'🖥','五':'','八':'📱','包':'✅'};
+const UICO = {'PDF':'📖','一':'','二':'💬','三':'💬','四':'🖥','五':'','八':'💬','包':'✅'};
 /*TONLY_START*/if(1){ Object.assign(UMIN,{"T1": [13, 9], "T2": [15, 10], "T3": [8, 5], "T4": [6, 4], "T5": [8, 4]}); Object.assign(UCOL,{"T1": "#0f766e", "T2": "#1d4ed8", "T3": "#a5520b", "T4": "#7c3aed", "T5": "#b4532f"}); Object.assign(UICO,{T1:'',T2:'',T3:'',T4:'',T5:''}); }/*TONLY_END*/
 const DEF_ORDER=['PDF','一','二','三','四','五','八','包'];
 /*@@XBANK@@*/const XBANK=[];
@@ -1227,7 +1227,7 @@ function flowmap(){
 </style>`;
   const body=R.map((r,i)=>`<div class="rail" style="--c:${r.c}"><div class="dot" data-ukey="${r.k}" style="--c:${r.c}">${i+1}</div></div><div class="cd" data-ukey="${r.k}" style="--c:${r.c};padding-bottom:.7em"><div class="hd"><span class="lb">${r.lb}</span><b>${r.title}</b><span class="ic">${r.ic}</span><span class="pp">${pgOf(r.k)}</span></div><div class="ac">${r.ac}</div></div>`).join('');
   const skip=off.length?`<span>略過：${off.map(k=>UNITS[UKEYS.indexOf(k)][0]).join('、')}</span>`:'';
-  const lg=`<div class="lg"><span>📱 手機互動</span><span>👥 鄰座交換</span><span>✍ 動手做</span>${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
+  const lg=`<div class="lg"><span>💬 聊天室回答</span><span>👥 鄰座交換</span><span>✍ 動手做</span>${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
   const bar=`<div class="bar">${R.map(r=>`<span style="flex:1;background:${r.c}"></span>`).join('')}</div>`;
   const NR=Math.ceil(R.length/5), PR=Math.ceil(R.length/NR);
   let sn=''; for(let r=0;r<NR;r++){ const part=R.slice(r*PR,(r+1)*PR), rev=r%2===1, lastRow=r===NR-1;
@@ -1388,7 +1388,7 @@ function introPage(){
     ${introSteps(step,ar,'')}
     <div class="ip-rule"><span>一條線</span><i>原始手冊</i><em>›</em><i>模組分析</i><em>›</em><i>課程網頁</i></div></section>
    <section class="ip-band b"><div class="ip-bh"><span class="ip-tag">怎麼看這本書</span></div>
-    <div class="ip-row">${step(1,'book','往右翻頁','或從目錄跳','var(--chalk)')}${ar}${step(2,'think','先猜','先想一想','var(--chalk)')}${ar}${step(3,'phone','手機作答','同一個連結','var(--chalk)')}${ar}${step(4,'bulb','看揭曉','對照猜測','var(--chalk)')}</div></section>
+    <div class="ip-row">${step(1,'book','往右翻頁','或從目錄跳','var(--chalk)')}${ar}${step(2,'think','先猜','先想一想','var(--chalk)')}${ar}${step(3,'phone','聊天室','打出猜測','var(--chalk)')}${ar}${step(4,'bulb','看揭曉','對照猜測','var(--chalk)')}</div></section>
   </div>`;
 }
 const ED = ()=>TEACH?'':AFTER?'・課後版':'・分享版';
@@ -1409,7 +1409,7 @@ function pageInner(p){
         <div class="cov0-in"><div class="k">補強課程模組・七年級 A-7-6${ED()}<br>教材分析與互動課程網頁</div>
         <h1>${esc(CFG.主標)}<span>${esc(CFG.副標)}</span></h1><div class="chalkline"></div>
         <div class="cov0-ft"><div class="who"><span class="lb">講師：</span>${esc(CFG.講師)}<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心　專任研究教師</small></div><div class="when">${esc(CFG.日期)}<br>${esc(CFG.地點)}</div></div></div></div>`;
-    case 'coverR': body = `<div class="h3row"><div class="h3">今天的流程</div></div>${flowmap()}<div class="why"><b>一條線：原始手冊 → 處理得好的地方 → 還沒處理到的缺口 → 新的課程網頁。</b></div><div class="note">怎麼看這本書：往右翻頁　🤔 先猜　📱 手機作答　💡 看揭曉　點站名或頁碼可跳過去</div>`; break;
+    case 'coverR': body = `<div class="h3row"><div class="h3">今天的流程</div></div>${flowmap()}<div class="why"><b>一條線：原始手冊 → 處理得好的地方 → 還沒處理到的缺口 → 新的課程網頁。</b></div><div class="note">怎麼看這本書：往右翻頁　🤔 先猜　💬 聊天室回答　💡 看揭曉　點站名或頁碼可跳過去</div>`; break;
     case 'pack': { const P=packPage(); body=`<div class="h3row"><div class="h3">${P.title}</div></div>${P.items.map(blk).join('')}${tnote(p)}`; } break;
     case 'xcard': body = xcardHTML(p.x); break;
     case 'slide': if(p.full) return `<div class="xfull nqfull"><img src="${NQ[p.src-1]}" alt="${esc(p.title)}" data-nqzoom="${p.src}"></div>`; body = `<div class="nqslide"><img src="${NQ[p.src-1]}" alt="${esc(p.title)}" data-nqzoom="${p.src}"></div>`; break;
