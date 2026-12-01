@@ -92,24 +92,49 @@ function page(id) {
   }
 }
 
-// ---------------- 課程地圖 ----------------
+// ---------------- 課程地圖（關卡地圖） ----------------
+const WORLD = { "課前": "起點", "第 1–2 節": "解與直線", "第 3 節": "兩點畫直線", "第 4 節": "水平線與鉛垂線", "第 5 節": "畫出聯立方程式", "第 6 節": "交點就是解", "延伸": "挑戰關", "總結": "終點" };
+const kindOf = r => r.test ? "test" : r.id === "report" ? "goal" : /\/(p\d|ex)$/.test(r.id) ? "small" : "big";
+const faceOf = r => {
+  if (r.test) return r.id === "pre" ? "前" : r.short.slice(-1);
+  if (r.id === "report") return "🏆";
+  if (r.id === "t6/ex") return "例";
+  const m = r.short.match(/[ⅠⅡⅢⅣⅤⅥ]|\d/); if (m) return m[0];
+  return r.short[0];
+};
+const labelOf = r => kindOf(r) === "small" ? "" : r.short;
 function CourseMap() {
   useStoreTick();
   const S = getStore();
   const groups = [...new Set(ROUTES.map(r => r.grp))];
-  const firstTodo = ROUTES.find(r => !isDone(r.id));
+  const cur = ROUTES.find(r => !isDone(r.id));
+  const doneN = ROUTES.filter(r => isDone(r.id)).length, all = ROUTES.length;
   return <div className="mapwrap">
-    <div className="card hero">
-      <h1>二元一次聯立方程式的幾何意義</h1>
-      <p className="sub">國中數學補強課程模組・七年級　A-7-6</p>
-      {S.student && <p className="sub">{S.student.cls} 班 {S.student.seat} 號 {S.student.name}</p>}
-      <div className="row">{firstTodo && <Btn onClick={() => go("#/" + firstTodo.id)}>{isDone("pre") ? "繼續上課" : "從前測開始"}：{firstTodo.short} →</Btn>}</div>
-      {!isDone("pre") && <p className="note">請先完成前測，再開始上課（老師帶領時可以直接點任何一段）。</p>}
+    <div className="card hero2">
+      <div className="hero-l">
+        <h1>二元一次聯立方程式的幾何意義</h1>
+        <div className="hero-meta">{S.student ? <span className="pill">{S.student.cls} 班 {S.student.seat} 號 {S.student.name}</span> : <span className="pill">七年級補強</span>}
+          <span className="stars">★ {doneN} / {all} 關</span></div>
+        <div className="xp"><span style={{ width: (100 * doneN / all) + "%" }} /></div>
+      </div>
+      {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
     </div>
-    <div className="mapgrid">{groups.map(g => <div key={g} className="card grp">
-      <h3>{g}</h3>
-      <ul>{ROUTES.filter(r => r.grp === g).map(r => <li key={r.id}><a href={"#/" + r.id} className={`${isDone(r.id) ? "done" : ""} ${r.test ? "test" : ""}`}>{isDone(r.id) ? "✓ " : r.test ? "📝 " : "○ "}{r.title}{r.test && !isDone(r.id) && r.id !== "pre" && <em> 未做</em>}</a></li>)}</ul>
-    </div>)}</div>
+    <div className="worlds">{groups.map((g, gi) => {
+      const rs = ROUTES.filter(r => r.grp === g), d = rs.filter(r => isDone(r.id)).length, full = d === rs.length;
+      return <section key={g} className={"world" + (full ? " full" : "") + (cur && cur.grp === g ? " here" : "")}>
+        <header><span className="wno">{gi === 0 ? "START" : g === "總結" ? "GOAL" : g === "延伸" ? "BONUS" : g.replace(/ /g, "")}</span>
+          <b>{WORLD[g] || g}</b><span className="wcount">{full ? "✓ 完成" : `${d} / ${rs.length}`}</span></header>
+        <div className="path">{rs.map(r => {
+          const k = kindOf(r), dn = isDone(r.id), on = cur && cur.id === r.id;
+          return <a key={r.id} href={"#/" + r.id} title={r.title} className={`node n-${k}${dn ? " dn" : ""}${on ? " on" : ""}`}>
+            {on && <span className="you">你在這</span>}
+            <span className="dotx"><span className="dx">{dn && k !== "goal" ? "✓" : faceOf(r)}</span></span>
+            {labelOf(r) && <span className="nl">{labelOf(r)}</span>}
+          </a>;
+        })}</div>
+      </section>;
+    })}</div>
+    <div className="legend"><span><i className="lg big" />主題</span><span><i className="lg small" />練習</span><span><i className="lg test" />測驗關</span><span><i className="lg dn" />已完成</span></div>
     <div className="row foot"><button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除這台裝置的進度</button></div>
   </div>;
 }
