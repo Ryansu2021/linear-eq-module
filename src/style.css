@@ -220,3 +220,23 @@ body.kb-open main{padding-bottom:360px}
 .sec b{color:var(--ink2);font-size:13px}
 .sec.full{border-color:var(--c)}.sec.full b{color:var(--c)}
 @media (prefers-reduced-motion:reduce){.halo{animation:none}}
+
+/* ---- 地圖頁：整頁一個畫面、不捲動、隨螢幕縮放 ---- */
+body.map-mode{overflow:hidden}
+body.map-mode #root{height:100vh;height:100dvh;display:flex;flex-direction:column}
+body.map-mode .top{display:none}
+body.map-mode main{flex:1;min-height:0;width:100%;padding:10px 14px 4px;display:flex}
+body.map-mode .foot2{padding:4px 12px 8px}
+body.map-mode .mapwrap{flex:1;min-height:0;gap:8px}
+body.map-mode .hero2{padding:10px 16px;gap:10px}
+body.map-mode .hero2 h1{font-size:clamp(18px,2.4vw,24px);margin:0}
+body.map-mode .hero-meta{margin:2px 0 6px}
+body.map-mode .hero2 .btn{min-height:48px;font-size:clamp(16px,1.8vw,19px);padding:8px 20px}
+body.map-mode .race{flex:1;min-height:0;padding:4px}
+body.map-mode .secs{gap:6px}
+body.map-mode .sec{padding:2px 9px;font-size:13px}
+body.map-mode .foot{padding:0;margin:0}
+body.map-mode .legend{display:none}
+@media (max-width:700px),(max-height:620px){body.map-mode .secs{display:none}}
+@media (max-width:520px){body.map-mode .hero2 .btn{width:100%}}
+@media (max-height:500px){body.map-mode .xp,body.map-mode .foot{display:none}body.map-mode .hero2{padding:6px 12px}body.map-mode .hero-meta{margin:0}body.map-mode main{padding-top:6px}}
