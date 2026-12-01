@@ -185,6 +185,7 @@ src = rep(src, "${step(3,'phone','手機作答','同一個連結','var(--chalk)'
 src = rep(src, "p.ask?'<span class=\"mk ask\">🤔 先猜</span>'", "p.ask?''")
 src = rep(src, '<span>📱 手機互動</span>', '')
 src = src.replace('🤔 先猜　📱 手機作答　💡 看揭曉', '🤔 學生困惑　💡 看揭曉')
+src = rep(src, 'alt="${esc(b.cap||\'\')}" style="max-height:calc(var(--ph) * ${b.h})"></div>`;', 'alt="${esc(b.cap||\'\')}" style="max-height:min(100%, calc(var(--ph) * ${b.h}))"></div>`;')
 art = open(OUT + 'cover_art.svg').read()
 src = resub(src, r'function coverArt\(\)\{ return `<svg class="cov0-art".*?</svg>`; \}',
   'function coverArt(){ return `<svg class="cov0-art" viewBox="0 290 600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + art + '</svg>`; }')

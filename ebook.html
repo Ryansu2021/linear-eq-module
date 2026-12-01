@@ -884,8 +884,9 @@ const pg四 = u=>[
    N(`另外：學生在主題Ⅴ<b>自己點兩個解</b>，系統才連線；鉛垂線 ${EQ('3x = 6')}、水平線 ${EQ('y = −1')} 的聯立題也做得了。`)]),
  tx(u,'先看到交點，再讓代數說話',[IMS(['t6','ext_frac'],['主題Ⅵ：求解 → 比較 → 換一題 → 為什麼 → 反過來','延伸：畫線 → 目測 → 拖動 → 代數 → 對照'],.36),
    KEY('目測或拖動夾出來的','代數算出來的才是交點的「精確」坐標')]),
- tx(u,'學生交卷，老師的看板就更新',[IM('teacher','教師看板（範例資料）：全班 KPI、各題前後測答對率、每位學生一張卡片',.36),
-   TB(['',''],[['前後測','前測 8 題；後測 A–D 各對應前測題目，作答時不顯示對錯'],['回傳','結果自動回傳到老師的 Google 試算表'],['看板','需關注的學生用粗框標出，後測未完成用虛線框'],['登入','老師用自己的 Google 帳號直接進入；其他老師輸入訪客密碼，只能查看']])])
+ tx(u,'學生交卷，老師的看板就更新',[IM('teacher','教師看板（範例資料）：全班 KPI、各題前後測答對率、每位學生一張卡片',.5),
+   W('<b>前後測</b>：前測 8 題；後測 A–D 各對應前測題目，作答時不顯示對錯。<b>回傳</b>：結果自動回傳到老師的 Google 試算表。'),
+   W('<b>看板</b>：需關注的學生用粗框標出，後測未完成用虛線框。<b>登入</b>：老師用自己的 Google 帳號直接進入；其他老師輸入訪客密碼，只能查看。')])
 ];
 
 /* ---------- 頁面：05 上課怎麼用 ---------- */
@@ -961,6 +962,7 @@ if(typeof document!=='undefined'){
 html body .sl-open>.sl-r:has(.op-no[data-sec="一"]),html body .sl-head:has(>.op-no[data-sec="一"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="一"])::before,html body .sl-head:has(>.op-no[data-sec="一"])::before{content:"01";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="二"]),html body .sl-head:has(>.op-no[data-sec="二"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="二"])::before,html body .sl-head:has(>.op-no[data-sec="二"])::before{content:"02";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="三"]),html body .sl-head:has(>.op-no[data-sec="三"]){--uc:#a5520b}html body .sl-open>.sl-r:has(.op-no[data-sec="三"])::before,html body .sl-head:has(>.op-no[data-sec="三"])::before{content:"03";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="四"]),html body .sl-head:has(>.op-no[data-sec="四"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="四"])::before,html body .sl-head:has(>.op-no[data-sec="四"])::before{content:"04";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="五"]),html body .sl-head:has(>.op-no[data-sec="五"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="五"])::before,html body .sl-head:has(>.op-no[data-sec="五"])::before{content:"05";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="八"]),html body .sl-head:has(>.op-no[data-sec="八"]){--uc:#475569}html body .sl-open>.sl-r:has(.op-no[data-sec="八"])::before,html body .sl-head:has(>.op-no[data-sec="八"])::before{content:"GO";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}
 html body .pg.glk :is(.lnote,.lsm,.lq,.lnear,.lfrac){filter:blur(.42em);user-select:none;pointer-events:none}
 .lgw{min-width:0}
+.body .shot{min-height:calc(var(--ph) * .16)}
 .h3 .ltag{display:block;width:fit-content;font-size:.5em;line-height:1;letter-spacing:.08em;color:#fff;background:#0f766e;border-radius:999px;padding:.35em .9em;margin:0 0 .45em}
 .xfull.nqfull{padding:.6%}.xfull.nqfull img{cursor:zoom-in;box-shadow:none;border:0}
 .pg:not(.wide) .body>.shot,.pg:not(.wide) .body>div>.shot{flex:0 1 auto;min-height:3em}.pg:not(.wide) .shot>img{max-height:100%!important;min-height:0}
@@ -1172,7 +1174,7 @@ function mix(){
   return `<div class="legend">${nm.map((x,i)=>`<span style="background:${cl[i]}">${x}</span>`).join('')}</div><div class="bars">${rows.map(r=>`<div class="brow${r[2]?' hi':''}" style="grid-template-columns:5em minmax(0,1fr)"><span class="bn">${r[0]}</span><div class="btrack">${r[1].map((v,i)=>v>0?`<span class="seg" style="width:${v}%;background:${cl[i]}">${v}%</span>`:'').join('')}</div></div>`).join('')}</div>`;
 }
 function img(b){
-  return `<div class="shot" data-z="${b.k}" data-c="${esc(b.cap||'')}"><img src="${IMG[b.k]||''}" alt="${esc(b.cap||'')}" style="max-height:calc(var(--ph) * ${b.h})"></div>`;
+  return `<div class="shot" data-z="${b.k}" data-c="${esc(b.cap||'')}"><img src="${IMG[b.k]||''}" alt="${esc(b.cap||'')}" style="max-height:min(100%, calc(var(--ph) * ${b.h}))"></div>`;
 }
 
 /* 流程圖：依目前路線即時產生；每一站都可以點，點了就跳到該單元 */
