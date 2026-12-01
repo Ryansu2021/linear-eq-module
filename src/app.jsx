@@ -220,7 +220,9 @@ function CourseMap() {
   useEffect(() => { document.body.classList.add("map-mode"); return () => document.body.classList.remove("map-mode"); }, []);
   const S = getStore();
   const groups = [...new Set(ROUTES.map(r => r.grp))];
-  const cur = ROUTES.find(r => !isDone(r.id));
+  // 目前位置：記住學生最後進入的關卡；那一關做完了，就往後找下一個還沒完成的關
+  const li = S.last ? ROUTES.findIndex(r => r.id === S.last) : -1;
+  const cur = li >= 0 ? (isDone(ROUTES[li].id) ? (ROUTES.slice(li + 1).find(r => !isDone(r.id)) || ROUTES.find(r => !isDone(r.id))) : ROUTES[li]) : ROUTES.find(r => !isDone(r.id));
   const doneN = ROUTES.filter(r => isDone(r.id)).length, all = ROUTES.length;
   return <div className="mapwrap">
     <div className="card hero2">
@@ -446,6 +448,7 @@ function App() {
     if (prev.current.route !== route) setWin(null);
     prev.current = { route, done };
   }, [route, done]);
+  useEffect(() => { if (cur) { const S = getStore(); if (S.last !== cur.id) { S.last = cur.id; saveStore(); } } }, [route]);
   const fit = cur && !NOFIT.includes(route);
   useEffect(() => { document.body.classList.toggle("lvl-mode", !!fit); return () => document.body.classList.remove("lvl-mode"); }, [fit]);
   const doneN = ROUTES.filter(r => isDone(r.id)).length;
