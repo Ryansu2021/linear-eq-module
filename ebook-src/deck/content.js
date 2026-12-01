@@ -124,7 +124,7 @@ const QRS = __QR_SVG__;
 
 /* ---------- 頁面：原始手冊 ---------- */
 const PDF_T = __PDF_TITLES__;
-const pgPDF = u=>NQ.map((_,i)=>({k:'slide',u,title:'原始手冊 '+(i+1)+'／'+NQ.length+(PDF_T[i]?'　'+PDF_T[i]:''),src:i+1}));
+const pgPDF = u=>NQ.map((_,i)=>({k:'slide',full:1,u,title:'原始手冊 '+(i+1)+'／'+NQ.length+(PDF_T[i]?'　'+PDF_T[i]:''),src:i+1}));
 
 /* ---------- 頁面：01 模組在做什麼 ---------- */
 const pg一 = u=>[
@@ -267,7 +267,7 @@ const pg八 = u=>[
 function packItems(){
   const on=k=>ROUTE.o.includes(k)&&!ROUTE.x.includes(k), U=k=>(UNITS[UKEYS.indexOf(k)]||[k])[0];
   const it=[];
-  if(on('PDF')) it.push(['原始手冊 37 頁','補強課程模組原本的樣子',U('PDF')]);
+  if(on('PDF')) it.push(['原始手冊 37 頁（19 個跨頁）','補強課程模組原本的樣子',U('PDF')]);
   if(on('一')) it.push(['六節課主軸與六個迷思','從「解」走到「交點」',U('一')]);
   if(on('三')) it.push(['八個缺口與對應建議','係數當坐標、描點診斷、相差、看圖不準⋯',U('三')]);
   if(on('四')) it.push(['課程網頁','賽道地圖・35 關・前後測回傳',U('四')]);
@@ -310,6 +310,7 @@ if(typeof document!=='undefined'){
 html body .sl-open>.sl-r:has(.op-no[data-sec="一"]),html body .sl-head:has(>.op-no[data-sec="一"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="一"])::before,html body .sl-head:has(>.op-no[data-sec="一"])::before{content:"01";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="二"]),html body .sl-head:has(>.op-no[data-sec="二"]){--uc:#0f766e}html body .sl-open>.sl-r:has(.op-no[data-sec="二"])::before,html body .sl-head:has(>.op-no[data-sec="二"])::before{content:"02";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="三"]),html body .sl-head:has(>.op-no[data-sec="三"]){--uc:#a5520b}html body .sl-open>.sl-r:has(.op-no[data-sec="三"])::before,html body .sl-head:has(>.op-no[data-sec="三"])::before{content:"03";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="四"]),html body .sl-head:has(>.op-no[data-sec="四"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="四"])::before,html body .sl-head:has(>.op-no[data-sec="四"])::before{content:"04";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="五"]),html body .sl-head:has(>.op-no[data-sec="五"]){--uc:#1d4ed8}html body .sl-open>.sl-r:has(.op-no[data-sec="五"])::before,html body .sl-head:has(>.op-no[data-sec="五"])::before{content:"05";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}html body .sl-open>.sl-r:has(.op-no[data-sec="八"]),html body .sl-head:has(>.op-no[data-sec="八"]){--uc:#475569}html body .sl-open>.sl-r:has(.op-no[data-sec="八"])::before,html body .sl-head:has(>.op-no[data-sec="八"])::before{content:"GO";font-weight:900;font-size:2.8em;line-height:1;opacity:.4}
 html body .pg.glk :is(.lnote,.lsm,.lq,.lnear,.lfrac){filter:blur(.42em);user-select:none;pointer-events:none}
 .lgw{min-width:0}
+.xfull.nqfull{padding:.6%}.xfull.nqfull img{cursor:zoom-in;box-shadow:none;border:0}
 .pg:not(.wide) .body>.shot,.pg:not(.wide) .body>div>.shot{flex:0 1 auto;min-height:3em}.pg:not(.wide) .shot>img{max-height:100%!important;min-height:0}
 .lm{font-family:"Times New Roman",Times,serif;font-style:italic}
 .lnw{white-space:nowrap}

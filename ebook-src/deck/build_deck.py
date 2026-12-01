@@ -32,8 +32,18 @@ IMG = {k: jpg(EB + 'img/' + k + '.png') for k in ['map', 't2', 't4', 't6', 'ext_
 IMG['teacher'] = jpg(EB + 'img/teacher.png', crop=(20, 275, 1260, 900))
 IMG['pdf_p0'] = jpg(EB + 'img/pdf_p0.png', w=1000)
 IMG['pdf_p11'] = jpg(EB + 'img/pdf_p11.png', w=1000)
-NQ = ['data:image/jpeg;base64,' + base64.b64encode(open(OUT + f'pdfp/p{i:02d}.jpg', 'rb').read()).decode() for i in range(1, 38)]
-
+def spread(a, b):
+    A = Image.open(OUT + f'pdfp/p{a:02d}.jpg').convert('RGB')
+    if b is None:
+        im = Image.new('RGB', (A.width * 2, A.height), 'white'); im.paste(A, (A.width // 2, 0))
+    else:
+        B = Image.open(OUT + f'pdfp/p{b:02d}.jpg').convert('RGB')
+        im = Image.new('RGB', (A.width + B.width, max(A.height, B.height)), 'white'); im.paste(A, (0, 0)); im.paste(B, (A.width, 0))
+    im = im.resize((2000, round(im.height * 2000 / im.width)), Image.LANCZOS)
+    bb = io.BytesIO(); im.save(bb, 'JPEG', quality=74, optimize=True)
+    return 'data:image/jpeg;base64,' + base64.b64encode(bb.getvalue()).decode()
+PAIRS = [(a, a + 1 if a + 1 <= 37 else None) for a in range(1, 38, 2)]
+NQ = [spread(a, b) for a, b in PAIRS]
 def sec(n):
     p = 115 + n
     if n <= 2: s = '迷思概念'
@@ -47,7 +57,7 @@ def sec(n):
     elif n == 36: s = '教學建議'
     else: s = '參考文獻'
     return f'{s}・手冊 p.{p}'
-PDF_T = [sec(n) for n in range(1, 38)]
+PDF_T = [sec(a).replace('・手冊 p.%d' % (115 + a), '・手冊 p.%d' % (115 + a) + ('–%d' % (115 + b) if b else '')) for a, b in PAIRS]
 
 def qr_svg(url):
     q = qrcode.QRCode(border=1, error_correction=qrcode.constants.ERROR_CORRECT_M)
@@ -149,13 +159,11 @@ src = rep(src, '非選兩題在「非選」單元裡。</div></section>${xBankHT
 src = rep(src, '<div class="dk-end">把題庫的題目<br>拖到這裡加入</div>', '<div class="dk-end">把收起的牌<br>拖回這裡</div>')
 a = src.index('const NQV_SEC = ['); b = src.index('const NQ_CSS', a)
 rng = lambda a, b: list(range(a, b + 1))
-secs = [['原始手冊','迷思概念',rng(1,2)],['原始手冊','教材分析',rng(3,7)],['原始手冊','教學計畫',[8]],['原始手冊','主題Ⅰ',rng(9,12)],
-        ['原始手冊','教學活動流程',rng(13,27)],['原始手冊','評量工具',rng(28,29)],['原始手冊','前測・後測',rng(30,32)],
-        ['原始手冊','教學情形',rng(33,35)],['原始手冊','教學建議・參考文獻',rng(36,37)]]
+secs = [['原始手冊', n, rng(x, y)] for n, x, y in [('迷思概念・教材分析', 1, 4), ('教學計畫・主題Ⅰ', 5, 6), ('教學活動流程', 7, 14), ('評量・前後測', 15, 16), ('教學情形・建議・參考文獻', 17, 19)]]
 src = src[:a] + 'const NQV_SEC = ' + json.dumps(secs, ensure_ascii=False) + ';\n' + src[b:]
 src = rep(src, '<b>📝 非選圖卡・115 會考非選擇題</b>', '<b>📖 原始手冊・補強課程模組（未加 QR Code）</b>')
-src = rep(src, '#nqv .nq-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;', '#nqv .nq-grid img{width:100%;aspect-ratio:1/1.414;object-fit:contain;')
-src = rep(src, "#nqv .nq-grid{flex:1;overflow:auto;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))", "#nqv .nq-grid{flex:1;overflow:auto;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))")
+src = rep(src, '#nqv .nq-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;', '#nqv .nq-grid img{width:100%;aspect-ratio:1.414/1;object-fit:contain;')
+src = rep(src, "#nqv .nq-grid{flex:1;overflow:auto;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))", "#nqv .nq-grid{flex:1;overflow:auto;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))")
 a = src.index('const SECRET_HTML = `'); b = src.index('/*SECRET_END*/', a)
 src = src[:a] + """const SECRET_HTML = `<div class="fx-sec">
 <h4>1. 原始手冊放在最前面</h4>
@@ -170,6 +178,7 @@ src = src[:a] + """const SECRET_HTML = `<div class="fx-sec">
 """ + src[b:]
 src = rep(src, "'會考分析研習<b>講'+'師版</b>','會考分析研習<b>'+ed+'</b>'", "'補強模組分析<b>講'+'師版</b>','補強模組分析<b>'+ed+'</b>'")
 src = rep(src, "'排課牌組：拖曳換順序、收起、從題庫加題（R）'", "'排課牌組：拖曳換順序、收起、加入備用牌（R）'")
+src = rep(src, "case 'slide': body = `<div class=\"nqslide\">", "case 'slide': if(p.full) return `<div class=\"xfull nqfull\"><img src=\"${NQ[p.src-1]}\" alt=\"${esc(p.title)}\" data-nqzoom=\"${p.src}\"></div>`; body = `<div class=\"nqslide\">")
 art = open(OUT + 'cover_art.svg').read()
 src = resub(src, r'function coverArt\(\)\{ return `<svg class="cov0-art".*?</svg>`; \}',
   'function coverArt(){ return `<svg class="cov0-art" viewBox="0 290 600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + art + '</svg>`; }')
