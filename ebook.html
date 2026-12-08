@@ -1230,7 +1230,7 @@ function flowmap(){
 </style>`;
   const body=R.map((r,i)=>`<div class="rail" style="--c:${r.c}"><div class="dot" data-ukey="${r.k}" style="--c:${r.c}">${i+1}</div></div><div class="cd" data-ukey="${r.k}" style="--c:${r.c};padding-bottom:.7em"><div class="hd"><span class="lb">${r.lb}</span><b>${r.title}</b><span class="ic">${r.ic}</span><span class="pp">${pgOf(r.k)}</span></div><div class="ac">${r.ac}</div></div>`).join('');
   const skip=off.length?`<span>略過：${off.map(k=>UNITS[UKEYS.indexOf(k)][0]).join('、')}</span>`:'';
-  const lg=`<div class="lg"><span>✍ 動手做</span>${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
+  const lg=`<div class="lg">${ROUTE.c?'<span>只講核心頁</span>':''}${skip}<span>點站名可跳過去</span></div>`;
   const bar=`<div class="bar">${R.map(r=>`<span style="flex:1;background:${r.c}"></span>`).join('')}</div>`;
   const NR=Math.ceil(R.length/5), PR=Math.ceil(R.length/NR);
   let sn=''; for(let r=0;r<NR;r++){ const part=R.slice(r*PR,(r+1)*PR), rev=r%2===1, lastRow=r===NR-1;

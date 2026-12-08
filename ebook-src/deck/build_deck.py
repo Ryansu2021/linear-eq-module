@@ -186,7 +186,7 @@ src = rep(src, "p.ask?'<span class=\"mk ask\">🤔 先猜</span>'", "p.ask?''")
 src = rep(src, '<span>📱 手機互動</span>', '')
 src = src.replace('🤔 先猜　📱 手機作答　💡 看揭曉', '🤔 學生困惑　💡 看揭曉')
 src = rep(src, 'alt="${esc(b.cap||\'\')}" style="max-height:calc(var(--ph) * ${b.h})"></div>`;', 'alt="${esc(b.cap||\'\')}" style="max-height:min(100%, calc(var(--ph) * ${b.h}))"></div>`;')
-src = rep(src, '<div class="lg"><span>👥 鄰座交換</span><span>✍ 動手做</span>', '<div class="lg"><span>✍ 動手做</span>')
+src = rep(src, '<div class="lg"><span>👥 鄰座交換</span><span>✍ 動手做</span>', '<div class="lg">')
 art = open(OUT + 'cover_art.svg').read()
 src = resub(src, r'function coverArt\(\)\{ return `<svg class="cov0-art".*?</svg>`; \}',
   'function coverArt(){ return `<svg class="cov0-art" viewBox="0 290 600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + art + '</svg>`; }')
