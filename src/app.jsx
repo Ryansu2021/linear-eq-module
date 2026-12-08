@@ -236,7 +236,7 @@ function CourseMap() {
         return <a key={g} href={"#/" + rs[0].id} className={"sec" + (d === rs.length ? " full" : "")} style={{ "--c": GCOL[g] }}><i />{g === "課前" ? "前測" : g === "總結" ? "終點" : g.replace(/ /g, "")}{WORLD[g] === "起點" || WORLD[g] === "終點" ? "" : " " + WORLD[g]}<b>{d === rs.length ? "✓" : `${d}/${rs.length}`}</b></a>; })}</div>
       <div className="hero-r">
         {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
-        <div className="hero-links"><a href="#/report">前後測對照</a>・<a href="#/teacher">教師看板</a>・<a href="#/links">連結對照表</a>・<button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button></div>
+        <div className="hero-links"><a href="#/report">前後測對照</a>・<a href="#/teacher">教師看板</a>・<a href="#/links">連結對照表</a>・<button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>・<button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button></div>
       </div>
     </div>
     <RaceTrack cur={cur} />

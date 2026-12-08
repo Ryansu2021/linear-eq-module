@@ -53,7 +53,12 @@ if (!STORE.outbox) STORE.outbox = [];
 const listeners = new Set();
 export const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(STORE)); } catch (e) {} listeners.forEach(f => f()); };
 export const getStore = () => STORE;
-export const resetStore = () => { STORE = { sec: {}, tests: {}, outbox: [], student: STORE.student }; saveStore(); };
+// 清除進度：保留還沒傳出去的結果（outbox）；keepStudent=false 時連學生資料一起清（換人使用）
+export const resetStore = (keepStudent = true) => { STORE = { sec: {}, tests: {}, outbox: STORE.outbox || [], student: keepStudent ? STORE.student : undefined, device: STORE.device }; saveStore(); };
+// 重做某一份測驗：只清這份測驗的作答與交卷紀錄
+export const retakeTest = tid => { delete STORE.tests[tid]; delete STORE.sec[tid]; delete STORE.sec["test:" + tid]; saveStore(); };
+// 網址加 ?new（例如 …/linear-eq-module/?new）＝新的一位學生：清除這台裝置的進度與學生資料
+try { if (/[?&]new\b/.test(location.search)) { STORE = { sec: {}, tests: {}, outbox: STORE.outbox || [], device: STORE.device }; localStorage.setItem(KEY, JSON.stringify(STORE)); history.replaceState(null, "", location.pathname + location.hash); } } catch (e) {}
 export function useStoreTick() {
   const [, set] = useState(0);
   useEffect(() => { const f = () => set(t => t + 1); listeners.add(f); return () => listeners.delete(f); }, []);

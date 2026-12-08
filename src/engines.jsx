@@ -1,4 +1,4 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, lhs, mt, mpt, mathify } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, retakeTest, resetStore, lhs, mt, mpt, mathify } from "./core.jsx";
 
 const COLORS = ["#1D4ED8", "#C2410C"];
 export const NextBar = ({ next, label }) => next ? <div className="next"><Btn onClick={() => go("#/" + next)}>{label || "下一段"} →</Btn></div> : null;
@@ -213,7 +213,11 @@ export function TestResult({ tid, next }) {
         {T.items.map(t => <tr key={t.id}><td>{ITEM_TOPIC[t.id]}</td><td>{pre ? (pre.items[t.id] ? "✓ 對" : "✗ 錯") : "未做"}</td><td><b>{r.items[t.id] ? "✓ 對" : "✗ 錯"}</b></td></tr>)}
       </tbody></table>
     </>}
-    <p className="sub">{S.outbox.length ? "結果暫存在這台裝置，連上網路後會自動傳給老師。" : "結果已傳給老師。"}</p>
+    <p className="sub">{S.outbox.length ? "結果暫存在這台裝置，連上網路後會自動傳給老師。" : "結果已傳給老師。"}{S.student ? `（作答者：${S.student.cls} 班 ${S.student.seat} 號${S.student.name ? " " + S.student.name : ""}）` : ""}</p>
     <NextBar next={next} label="繼續" />
+    <div className="row wrap retake">
+      <Btn kind="ghost" onClick={() => { if (confirm(`要重新做「${T.title}」嗎？\n重新交卷後，老師的看板會以最新這一次為準。`)) { retakeTest(tid); location.reload(); } }}>↻ 重新做{T.title}</Btn>
+      <Btn kind="ghost" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除這台裝置上的作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>👤 換一位同學作答</Btn>
+    </div>
   </div>;
 }

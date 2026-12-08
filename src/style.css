@@ -298,3 +298,4 @@ body.map-mode .xp{max-width:none}
 /* 關卡頁左欄撐滿高度 */
 body.lvl-mode .stage{align-items:stretch}
 body.lvl-mode .stage>.task{display:flex;flex-direction:column}
+.retake{margin-top:10px;padding-top:10px;border-top:1px dashed #CBD5E1}.retake .btn{font-size:.9em}
