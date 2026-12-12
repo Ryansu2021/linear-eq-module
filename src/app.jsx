@@ -112,7 +112,7 @@ const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫�
 const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
 const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "", href: "#/formative", col: "#0F766E" },
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
-const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量（老師開場用）", col: "#0F766E" } };
+const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量", col: "#0F766E" } };
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
   const [w, setW] = useState([0, 0]);
@@ -177,7 +177,7 @@ function RaceTrack({ cur, br }) {
     const stop = Math.max(0, L - 52);   // 停在支線站前約 52px，不蓋住站名
     const spur = ts => { if (!sp) return; if (!t0) t0 = ts; const k = reduce ? 1 : Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - k, 3), l = Math.max(1, stop * (0.1 + 0.9 * e));
       const a = sp.getPointAtLength(l), b = sp.getPointAtLength(Math.max(0, l - 2)), ang = Math.atan2(a.y - b.y, a.x - b.x) * 180 / Math.PI, flip = Math.cos(ang * Math.PI / 180) < -0.01;
-      const sc = 1.7 - 0.45 * e;   // 開進支線時車子稍微縮小，停在支線站前面
+      const sc = 1.7 - 0.72 * e;   // 開進支線時車子稍微縮小，停在支線站前面
       carRef.current.setAttribute("transform", `translate(${a.x},${a.y - 4}) rotate(${flip ? ang - 180 : ang}) scale(${flip ? -sc : sc},${sc})`);
       if (k < 1) raf = requestAnimationFrame(spur); };
     raf = requestAnimationFrame(step);
@@ -185,7 +185,7 @@ function RaceTrack({ cur, br }) {
   }, [W, H, C, target, br]);
   // 支線：從後測站後方岔出，往下彎到支線站
   const brs = ROUTES.map((r, i) => { const b = BRANCH[r.id]; if (!b || !W) return null; const p = pos(i), q = pos(Math.min(i + 1, n - 1));
-    let dir = q.r === p.r ? Math.sign(q.x - p.x) || 1 : (p.r % 2 ? -1 : 1); const need = dx * 0.3 + 46 + Math.max(76, dx * 0.7) + 150; if ((dir > 0 ? W - p.x : p.x) < need) dir = -dir; const sx = p.x + dir * dx * 0.3, ey = p.y + 80, bx = sx + dir * 46, ex = bx + dir * Math.max(76, dx * 0.7);
+    let dir = q.r === p.r ? Math.sign(q.x - p.x) || 1 : (p.r % 2 ? -1 : 1); const need = dx * 0.3 + 46 + Math.max(76, dx * 0.7) + 150; if ((dir > 0 ? W - p.x : p.x) < need) dir = -dir; const sx = p.x + dir * dx * 0.3, ey = p.y + 92, bx = sx + dir * 46, ex = bx + dir * Math.max(76, dx * 0.7);
     return { id: r.id, b, p, dir, sx, ex, ey, d: `M${sx - dir * 26},${p.y}L${sx},${p.y}C${sx + dir * 28},${p.y} ${bx - dir * 20},${ey} ${bx},${ey}L${ex},${ey}` }; }).filter(Boolean);
   const firstOf = {}; ROUTES.forEach((r, i) => { if (firstOf[r.grp] === undefined) firstOf[r.grp] = i; });
   return <div className="race card" ref={box}>
@@ -424,7 +424,7 @@ function Links() {
     <table className="tbl links"><thead><tr><th>節次</th><th>段落</th><th>網址</th></tr></thead><tbody>
       {ROUTES.map(r => <tr key={r.id}><td>{r.grp}</td><td><a href={"#/" + r.id}>{r.title}</a></td><td className="mono">{SITE}#/{r.id}</td></tr>)}
       <tr><td>支線</td><td><a href="#/exam">對應考題（會考・學力檢測・類篩選）</a></td><td className="mono">{SITE}#/exam</td></tr>
-      <tr><td>支線</td><td><a href={FORMATIVE_URL} target="_blank" rel="noopener">形成性評量（老師開場）</a></td><td className="mono">{FORMATIVE_URL}</td></tr>
+      <tr><td>支線</td><td><a href={FORMATIVE_URL} target="_blank" rel="noopener">形成性評量</a></td><td className="mono">{FORMATIVE_URL}</td></tr>
       <tr><td>教師</td><td><a href="#/teacher">教師看板</a></td><td className="mono">{SITE}#/teacher</td></tr>
     </tbody></table>
   </div>;
