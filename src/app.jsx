@@ -121,7 +121,7 @@ function useSize(ref) {
     return () => ro ? ro.disconnect() : window.removeEventListener("resize", f); }, []);
   return w;
 }
-function RaceTrack({ cur }) {
+function RaceTrack({ cur, br }) {
   const box = React.useRef(null), carRef = React.useRef(null);
   const [BW, BH] = useSize(box);
   const n = ROUTES.length;
@@ -162,7 +162,7 @@ function RaceTrack({ cur }) {
     const cx = s.p.x, cy = s.p.y + R, ang = -Math.PI / 2 + Math.PI * f;
     return s.right ? { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang), a: 90 * f * 2 } : { x: cx - R * Math.cos(ang), y: cy + R * Math.sin(ang), a: 180 + (-90 * f * 2) };
   };
-  const target = cur ? Math.max(-0.35, ci - 0.38) : n - 1;
+  const target = br ? ci : cur ? Math.max(-0.35, ci - 0.38) : n - 1;
   useEffect(() => {
     if (!W || !carRef.current) return;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,19 +171,27 @@ function RaceTrack({ cur }) {
     const place = t => { const q = at(t), flip = Math.cos(q.a * Math.PI / 180) < -0.01;
       carRef.current.setAttribute("transform", `translate(${q.x},${q.y - 6}) rotate(${flip ? q.a - 180 : q.a}) scale(${flip ? -1.7 : 1.7},1.7)`); };
     const step = ts => { if (!t0) t0 = ts; const k = dur ? Math.min(1, (ts - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
-      place(from + (target - from) * e); if (k < 1) raf = requestAnimationFrame(step); };
+      place(from + (target - from) * e); if (k < 1) raf = requestAnimationFrame(step); else if (br) { t0 = 0; raf = requestAnimationFrame(spur); } };
+    // 停在支線：主線開到岔出的站，再沿支線開到支線站
+    const sp = br && box.current ? box.current.querySelector(`path[data-br="${br}"]`) : null, L = sp ? sp.getTotalLength() : 0;
+    const stop = Math.max(0, L - 52);   // 停在支線站前約 52px，不蓋住站名
+    const spur = ts => { if (!sp) return; if (!t0) t0 = ts; const k = reduce ? 1 : Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - k, 3), l = Math.max(1, stop * (0.1 + 0.9 * e));
+      const a = sp.getPointAtLength(l), b = sp.getPointAtLength(Math.max(0, l - 2)), ang = Math.atan2(a.y - b.y, a.x - b.x) * 180 / Math.PI, flip = Math.cos(ang * Math.PI / 180) < -0.01;
+      const sc = 1.7 - 0.45 * e;   // 開進支線時車子稍微縮小，停在支線站前面
+      carRef.current.setAttribute("transform", `translate(${a.x},${a.y - 4}) rotate(${flip ? ang - 180 : ang}) scale(${flip ? -sc : sc},${sc})`);
+      if (k < 1) raf = requestAnimationFrame(spur); };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [W, H, C, target]);
+  }, [W, H, C, target, br]);
   // 支線：從後測站後方岔出，往下彎到支線站
   const brs = ROUTES.map((r, i) => { const b = BRANCH[r.id]; if (!b || !W) return null; const p = pos(i), q = pos(Math.min(i + 1, n - 1));
-    let dir = q.r === p.r ? Math.sign(q.x - p.x) || 1 : (p.r % 2 ? -1 : 1); const need = dx * 0.3 + 46 + Math.max(44, dx * 0.55) + 150; if ((dir > 0 ? W - p.x : p.x) < need) dir = -dir; const sx = p.x + dir * dx * 0.3, ey = p.y + 80, bx = sx + dir * 46, ex = bx + dir * Math.max(44, dx * 0.55);
+    let dir = q.r === p.r ? Math.sign(q.x - p.x) || 1 : (p.r % 2 ? -1 : 1); const need = dx * 0.3 + 46 + Math.max(76, dx * 0.7) + 150; if ((dir > 0 ? W - p.x : p.x) < need) dir = -dir; const sx = p.x + dir * dx * 0.3, ey = p.y + 80, bx = sx + dir * 46, ex = bx + dir * Math.max(76, dx * 0.7);
     return { id: r.id, b, p, dir, sx, ex, ey, d: `M${sx - dir * 26},${p.y}L${sx},${p.y}C${sx + dir * 28},${p.y} ${bx - dir * 20},${ey} ${bx},${ey}L${ex},${ey}` }; }).filter(Boolean);
   const firstOf = {}; ROUTES.forEach((r, i) => { if (firstOf[r.grp] === undefined) firstOf[r.grp] = i; });
   return <div className="race card" ref={box}>
     {W > 0 && <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="課程賽道地圖">
       {/* 支線路面（畫在主線下面，岔口自然接上） */}
-      {brs.map(g => <g key={"bw-" + g.id} className="spurg"><path d={g.d} className="spur-base" /><path d={g.d} className="spur" style={{ stroke: g.b.col }} /><path d={g.d} className="spur-lane" />
+      {brs.map(g => <g key={"bw-" + g.id} className="spurg"><path d={g.d} className="spur-base" /><path d={g.d} className="spur" style={{ stroke: g.b.col }} /><path d={g.d} className="spur-lane" data-br={g.id} />
 </g>)}
       {/* 路面：底層深灰＋各節顏色 */}
       <path d={`M${startX},${p0.y}L${p0.x},${p0.y}` + segs.map(s => s.d.replace(/^M[^LA]+/, "")).join("") + (lastRight ? `L${endX},${pn.y}` : `L${endX},${pn.y}`)} className="road-base" />
@@ -198,7 +206,7 @@ function RaceTrack({ cur }) {
       {Object.keys(firstOf).filter(g => g !== "課前" && g !== "總結").map(g => { const p = pos(firstOf[g]); return <g key={g} transform={`translate(${p.x},${p.y - 40})`}>
         <rect x={-34} y={-11} width={68} height={20} rx={6} fill={GCOL[g]} /><text className="chipt" textAnchor="middle" y={4}>{g.replace(/ /g, "")}</text></g>; })}
       {/* 關卡 */}
-      {ROUTES.map((r, i) => { const p = pos(i), k = kindOf(r), dn = isDone(r.id), on = cur && cur.id === r.id, col = GCOL[r.grp];
+      {ROUTES.map((r, i) => { const p = pos(i), k = kindOf(r), dn = isDone(r.id), on = !br && cur && cur.id === r.id, col = GCOL[r.grp];
         const big = k !== "small", rr = big ? 21 : 15, lab = labelOf(r);
         return <a key={r.id} href={"#/" + r.id} className={"rn" + (on ? " on" : "")}>
           <title>{r.title}{dn ? "（已完成）" : ""}</title>
@@ -213,6 +221,7 @@ function RaceTrack({ cur }) {
       {/* 支線的站 */}
       {brs.map(g => <a key={"bs-" + g.id} href={g.b.href} className="rn br">
           <title>{g.b.label}（支線，不計進度）</title>
+          {br === g.id && <circle cx={g.ex} cy={g.ey} r={25} className="halo" style={{ stroke: g.b.col }} />}
           <circle cx={g.ex} cy={g.ey} r={17} fill="#fff" stroke={g.b.col} strokeWidth={4.5} />
           <text x={g.ex} y={g.ey + 6} textAnchor="middle" className="nt" fill={g.b.col}>{g.b.face}</text>
           {(() => { const side = (g.dir > 0 ? W - g.ex : g.ex) > 140, lx = side ? g.ex + g.dir * 24 : g.ex, ly = side ? g.ey - 2 : g.ey + 36, ta = side ? (g.dir > 0 ? "start" : "end") : "middle";
@@ -247,7 +256,8 @@ function CourseMap() {
   const S = getStore();
   const groups = [...new Set(ROUTES.map(r => r.grp))];
   // 目前位置：記住學生最後進入的關卡；那一關做完了，就往後找下一個還沒完成的關
-  const li = S.last ? ROUTES.findIndex(r => r.id === S.last) : -1;
+  const brLast = BR_PAGE[S.last] ? S.last : null;  // 最後停在支線
+  const li = S.last ? ROUTES.findIndex(r => r.id === (brLast ? BR_PAGE[brLast].at : S.last)) : -1;
   const cur = li >= 0 ? (isDone(ROUTES[li].id) ? (ROUTES.slice(li + 1).find(r => !isDone(r.id)) || ROUTES.find(r => !isDone(r.id))) : ROUTES[li]) : ROUTES.find(r => !isDone(r.id));
   const doneN = ROUTES.filter(r => isDone(r.id)).length, all = ROUTES.length;
   return <div className="mapwrap">
@@ -265,12 +275,14 @@ function CourseMap() {
         <div className="hero-links"><a href="#/report">前後測對照</a>・<a href="#/teacher">教師看板</a>・<a href="#/links">連結對照表</a>・<button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>・<button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button></div>
       </div>
     </div>
-    <RaceTrack cur={cur} />
+    <RaceTrack cur={brLast ? ROUTES[li] : cur} br={brLast ? BR_PAGE[brLast].at : null} />
   </div>;
 }
 
 // ---------------- 前後測對照 ----------------
 const POST_OF = { i1: "post/a", i5: "post/a", i6: "post/a", i7: "post/a", i8: "post/a", i2: "post/b", i3: "post/c", i4: "post/d" };
+// 「在哪裡複習」連回該題對應的學習單元（不是後測）
+const REVIEW_OF = { i1: ["t1", "t2"], i2: ["t3"], i3: ["t4"], i4: ["t5", "t6"], i5: ["t1"], i6: ["t1"], i7: ["t1"], i8: ["t6"] };
 function Report() {
   useStoreTick();
   const S = getStore(); const pre = S.tests.pre;
@@ -283,7 +295,7 @@ function Report() {
     <h2>我的前後測對照</h2>
     <p className="lead">前測 {preN === null ? "未做" : `${preN} / 8`}　→　後測 {postDone ? `${postN} / ${postDone}` : "未做"}{postDone < 8 && postDone > 0 && <span className="sub">（還有 {8 - postDone} 題後測沒做）</span>}</p>
     <table className="cmp"><thead><tr><th>題目</th><th>前測</th><th>後測</th><th>在哪裡複習</th></tr></thead><tbody>
-      {ids.map((i, k) => <tr key={i} className={pre && pre.items[i] === 0 && postVals[k] === 1 ? "up" : ""}><td>{ITEM_TOPIC[i]}</td><td>{mark(pre && pre.items[i])}</td><td><b>{mark(postVals[k])}</b></td><td><a href={"#/" + POST_OF[i]}>{ROUTES.find(r => r.id === POST_OF[i]).title}</a></td></tr>)}
+      {ids.map((i, k) => <tr key={i} className={pre && pre.items[i] === 0 && postVals[k] === 1 ? "up" : ""}><td>{ITEM_TOPIC[i]}</td><td>{mark(pre && pre.items[i])}</td><td><b>{mark(postVals[k])}</b></td><td>{REVIEW_OF[i].map((id, n) => <React.Fragment key={id}>{n > 0 && "、"}<a href={"#/" + id}>{ROUTES.find(r => r.id === id).short}</a></React.Fragment>)}</td></tr>)}
     </tbody></table>
     <p className="sub">綠底：前測錯、後測對，進步了！</p>
   </div>;
@@ -476,7 +488,7 @@ function App() {
     if (prev.current.route !== route) setWin(null);
     prev.current = { route, done };
   }, [route, done]);
-  useEffect(() => { if (cur) { const S = getStore(); if (S.last !== cur.id) { S.last = cur.id; saveStore(); } } }, [route]);
+  useEffect(() => { const id = cur ? cur.id : (BR_PAGE[route] ? route : null); if (id) { const S = getStore(); if (S.last !== id) { S.last = id; saveStore(); } } }, [route]);
   const brp = BR_PAGE[route], bi = brp ? ROUTES.findIndex(r => r.id === brp.at) : -1;
   const fit = (cur && !NOFIT.includes(route)) || route === "exam";
   const lvl = fit || route === "formative";
