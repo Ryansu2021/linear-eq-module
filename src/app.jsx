@@ -110,7 +110,7 @@ const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫�
 
 // 支線：從後測站岔出去，不計進度
 const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
-const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場用", href: "#/formative", col: "#0F766E" },
+const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "", href: "#/formative", col: "#0F766E" },
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
 const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量（老師開場用）", col: "#0F766E" } };
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
@@ -227,7 +227,7 @@ function RaceTrack({ cur, br }) {
           <circle cx={g.ex} cy={g.ey} r={17} fill="#fff" stroke={g.b.col} strokeWidth={4.5} />
           <text x={g.ex} y={g.ey + 6} textAnchor="middle" className="nt" fill={g.b.col}>{g.b.face}</text>
           {(() => { const side = (g.dir > 0 ? W - g.ex : g.ex) > 140, lx = side ? g.ex + g.dir * 24 : g.ex, ly = side ? g.ey - 2 : g.ey + 36, ta = side ? (g.dir > 0 ? "start" : "end") : "middle";
-            return <><text x={lx} y={ly} textAnchor={ta} className="nlab">支線｜{g.b.label}</text><text x={lx} y={ly + 16} textAnchor={ta} className="nlab2" fill={g.b.col}>{g.b.sub}</text></>; })()}
+            return <><text x={lx} y={ly} textAnchor={ta} className="nlab">支線｜{g.b.label}</text>{g.b.sub && <text x={lx} y={ly + 16} textAnchor={ta} className="nlab2" fill={g.b.col}>{g.b.sub}</text>}</>; })()}
         </a>)}
       {/* 小汽車 */}
       <g ref={carRef} className="car" transform={`translate(${startX},${p0.y})`} aria-hidden="true">
