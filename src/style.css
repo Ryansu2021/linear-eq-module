@@ -371,3 +371,6 @@ details.admin summary::-webkit-details-marker{display:none}
 .admin-in a,.admin-in .link{padding:10px 12px;text-align:left;font-size:14px;color:var(--ink2)}
 .tagt{margin-right:8px;font-size:14px}
 @container fit (max-width:520px){.exrow{grid-template-columns:1fr}.ethumb{height:auto;min-height:120px}}
+
+.halo-t{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.board-wood .halo-t{stroke:#E8D3A2}

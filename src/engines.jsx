@@ -104,7 +104,7 @@ export const TESTS = {
     { id: "i5", type: "num", fields: [{ k: "a", label: "a", ans: 3 }], q: <>已知 <span className="nowrap">(2, 0)</span> 在二元一次方程式 <span className="nowrap"><i className="mf">ax</i> + 2<i className="mf">y</i> = 6</span> 上，求 a。</> },
     { id: "i6", type: "num", fields: [{ k: "b", label: "b", ans: 0 }], q: <>已知二元一次方程式 <span className="nowrap">2<i className="mf">x</i> − <i className="mf">y</i> + <i className="mf">b</i> = 0</span> 通過原點，求 b。</> },
     { id: "i7", type: "num", fields: [{ k: "c", label: "c", ans: -1 }], q: <>已知 (1, c) 在二元一次方程式 <EqT e={E(1, -3, 4)} /> 的圖形上，求 c。</> },
-    { id: "i8", type: "num", fields: [{ k: "a", label: "a", ans: -1 }, { k: "b", label: "b", ans: 1 }], q: <>已知 <span className="nowrap">(2, 1)</span> 是聯立方程式 <span className="nowrap"><i className="mf">x</i> + <i className="mf">ay</i> = 1</span>、<span className="nowrap"><i className="mf">bx</i> + <i className="mf">y</i> = 3</span> 的解，求 a、b。</> }
+    { id: "i8", type: "num", fields: [{ k: "a", label: "a", ans: 2 }, { k: "b", label: "b", ans: 2 }], q: <>已知 <span className="nowrap">(1, 2)</span> 是聯立方程式 <span className="nowrap"><i className="mf">x</i> + <i className="mf">ay</i> = 5</span>、<span className="nowrap"><i className="mf">bx</i> + <i className="mf">y</i> = 4</span> 的解，求 a、b。</> }
   ] },
   "post/b": { title: "後測 B（第 3 節）", items: [
     { id: "i2", type: "lines", eqs: [E(1, -1, 3)], q: <>任意找出 <EqT e={E(1, -1, 3)} /> 的二組解，並畫出它的圖形。</> }

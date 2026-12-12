@@ -239,7 +239,7 @@ export function Board({ R = 8, skin = "paper", half = false, onTap, lines = [], 
   };
   const wood = skin === "wood";
   const gc = wood ? "#B99B62" : "#CBD5E1";
-  const grid = [];
+  const grid = [], ticks = [];   // 刻度數字畫在最上層，棋子、點不會蓋住
   const step = R > 6 ? 2 : 1;
   for (let i = -R; i <= R; i++) {
     grid.push(<line key={"v" + i} x1={cx(i)} y1={cy(R)} x2={cx(i)} y2={cy(-R)} stroke={gc} strokeWidth={wood ? 1.1 : 1} />);
@@ -249,8 +249,8 @@ export function Board({ R = 8, skin = "paper", half = false, onTap, lines = [], 
       grid.push(<line key={"hh" + i} x1={cx(-R)} y1={cy(i + .5)} x2={cx(R)} y2={cy(i + .5)} stroke={gc} strokeWidth=".6" strokeDasharray="3 3" opacity=".7" />);
     }
     if (i !== 0 && i % step === 0) {
-      grid.push(<text key={"tx" + i} x={cx(i)} y={cy(0) + 19} className="tick" textAnchor="middle">{i < 0 ? "−" + -i : i}</text>);
-      grid.push(<text key={"ty" + i} x={cx(0) - 7} y={cy(i) + 5} className="tick" textAnchor="end">{i < 0 ? "−" + -i : i}</text>);
+      ticks.push(<text key={"tx" + i} x={cx(i)} y={cy(0) + 19} className="tick halo-t" textAnchor="middle">{i < 0 ? "−" + -i : i}</text>);
+      ticks.push(<text key={"ty" + i} x={cx(0) - 7} y={cy(i) + 5} className="tick halo-t" textAnchor="end">{i < 0 ? "−" + -i : i}</text>);
     }
   }
   const P = p => {
@@ -277,6 +277,7 @@ export function Board({ R = 8, skin = "paper", half = false, onTap, lines = [], 
         {segs.map((l, i) => <line key={"s" + i} x1={cx(l.p[0])} y1={cy(l.p[1])} x2={cx(l.q[0])} y2={cy(l.q[1])} stroke={l.color || "#94A3B8"} strokeWidth={l.width || 2} strokeDasharray={l.dash || "6 5"} opacity={l.op || 0.8} />)}
         {pts.map((p, i) => <Fragment key={"p" + i}>{P(p)}{p.label && <text x={cx(p.x) + (p.lx || 12)} y={cy(p.y) + (p.ly || -12)} className="plabel" fill={p.lc || "#1F2937"}>{p.label}</text>}</Fragment>)}
         {children && children({ cx, cy, U })}
+        <g pointerEvents="none">{ticks}</g>
       </svg>
       {guide && <div className="board-guide">{guide}</div>}
     </div>
