@@ -6,7 +6,7 @@ REF = '/mnt/user-data/uploads/2026_臺南市會考分析研習/1151127_臺南市
 EB = '/home/claude/ebook/'
 OUT = '/home/claude/deck/'
 SITE = 'https://ryansu2021.github.io/linear-eq-module/'
-STU = 'https://ryansu2021.github.io/linear-eq-module/ebook-v2.html'
+STU = 'https://ryansu2021.github.io/linear-eq-module/ebook.html'
 
 src = open(REF, encoding='utf8').read()
 
