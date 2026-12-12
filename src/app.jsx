@@ -2,7 +2,7 @@ import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, 
 import { PlotPractice, LinesPractice, NumPractice, TestPage, TESTS, ITEM_TOPIC } from "./engines.jsx";
 import { Warmup, Intro, T1, T2, T3, T4 } from "./chess.jsx";
 import { T5, T6, SolveDraw, ExtFrac, ExtStory } from "./lines.jsx";
-import { ExamPage } from "./exam.jsx";
+import { ExamPage, FormativePage } from "./exam.jsx";
 import { createRoot as cr } from "react-dom/client";
 
 const iE = (a, b, c, show) => E(a, b, c, show);
@@ -88,6 +88,7 @@ function page(id) {
     case "teacher": return <Teacher />;
     case "links": return <Links />;
     case "exam": return <ExamPage />;
+    case "formative": return <FormativePage url={FORMATIVE_URL} />;
     default:
       if (NUMS[id]) return <NumPractice key={id} id={id} {...NUMS[id]} next={n} />;
       return <CourseMap />;
@@ -109,8 +110,9 @@ const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫�
 
 // 支線：從後測站岔出去，不計進度
 const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
-const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場", href: FORMATIVE_URL, ext: true, col: "#0F766E" },
+const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場", href: "#/formative", col: "#0F766E" },
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
+const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量（老師開場）", col: "#0F766E" } };
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
   const [w, setW] = useState([0, 0]);
@@ -124,16 +126,19 @@ function RaceTrack({ cur }) {
   const [BW, BH] = useSize(box);
   const n = ROUTES.length;
   // 依畫面大小挑選每列關卡數，讓整條賽道剛好放進一個畫面（不捲動）
-  const RH = 140, R = RH / 2, PX = R + 30, TOP = 82, BOT = 76, MINDX = 96;
+  const RH = 176, R = RH / 2, PX = R + 30, TOP = 82, MINDX = 96;
+  // 最後一列若有支線，底部多留空間給支線站
+  const lastRowHasBr = C0 => Object.keys(BRANCH).some(id => Math.floor(ROUTES.findIndex(r => r.id === id) / C0) === Math.ceil(n / C0) - 1);
+  const botOf = C0 => lastRowHasBr(C0) ? 128 : 76;
   let best = { s: 0, C: 4 };
   if (BW && BH) for (let c = 3; c <= 12; c++) {
-    const rws = Math.ceil(n / c), h = TOP + (rws - 1) * RH + BOT, wmin = 2 * PX + (c - 1) * MINDX;
+    const rws = Math.ceil(n / c), h = TOP + (rws - 1) * RH + botOf(c), wmin = 2 * PX + (c - 1) * MINDX;
     const sc = Math.min(BH / h, BW / wmin, 1.25);
     if (sc > best.s + 1e-6) best = { s: sc, C: c };
   }
   const C = best.C, SC = best.s || 1;
   const rows = Math.ceil(n / C);
-  const H = TOP + (rows - 1) * RH + BOT;
+  const H = TOP + (rows - 1) * RH + botOf(C);
   const W = BW ? Math.max(2 * PX + (C - 1) * MINDX, BW / SC) : 0;
   const dx = W ? Math.min(170, (W - 2 * PX) / (C - 1)) : 0;
   const ox = W ? (W - 2 * PX - (C - 1) * dx) / 2 : 0;
@@ -170,9 +175,16 @@ function RaceTrack({ cur }) {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [W, H, C, target]);
+  // 支線：從後測站後方岔出，往下彎到支線站
+  const brs = ROUTES.map((r, i) => { const b = BRANCH[r.id]; if (!b || !W) return null; const p = pos(i), q = pos(Math.min(i + 1, n - 1));
+    let dir = q.r === p.r ? Math.sign(q.x - p.x) || 1 : (p.r % 2 ? -1 : 1); const need = dx * 0.3 + 46 + Math.max(44, dx * 0.55) + 150; if ((dir > 0 ? W - p.x : p.x) < need) dir = -dir; const sx = p.x + dir * dx * 0.3, ey = p.y + 80, bx = sx + dir * 46, ex = bx + dir * Math.max(44, dx * 0.55);
+    return { id: r.id, b, p, dir, sx, ex, ey, d: `M${sx - dir * 26},${p.y}L${sx},${p.y}C${sx + dir * 28},${p.y} ${bx - dir * 20},${ey} ${bx},${ey}L${ex},${ey}` }; }).filter(Boolean);
   const firstOf = {}; ROUTES.forEach((r, i) => { if (firstOf[r.grp] === undefined) firstOf[r.grp] = i; });
   return <div className="race card" ref={box}>
     {W > 0 && <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="課程賽道地圖">
+      {/* 支線路面（畫在主線下面，岔口自然接上） */}
+      {brs.map(g => <g key={"bw-" + g.id} className="spurg"><path d={g.d} className="spur-base" /><path d={g.d} className="spur" style={{ stroke: g.b.col }} /><path d={g.d} className="spur-lane" />
+</g>)}
       {/* 路面：底層深灰＋各節顏色 */}
       <path d={`M${startX},${p0.y}L${p0.x},${p0.y}` + segs.map(s => s.d.replace(/^M[^LA]+/, "")).join("") + (lastRight ? `L${endX},${pn.y}` : `L${endX},${pn.y}`)} className="road-base" />
       <path d={`M${startX},${p0.y}L${p0.x},${p0.y}`} className="road" style={{ stroke: GCOL[ROUTES[0].grp] }} />
@@ -198,17 +210,14 @@ function RaceTrack({ cur }) {
           {lab && <text x={p.x} y={p.y + rr + 18} textAnchor="middle" className="nlab">{lab}</text>}
           {TOPIC_NAME[r.id] && <text x={p.x} y={p.y + rr + 35} textAnchor="middle" className="nlab2" fill={col}>{TOPIC_NAME[r.id]}</text>}
         </a>; })}
-      {/* 支線 */}
-      {ROUTES.map((r, i) => { const b = BRANCH[r.id]; if (!b) return null; const p = pos(i), q = pos(i + 1), dir = q.r === p.r ? (q.x > p.x ? -1 : 1) : 1, bx = p.x + 30 * dir, by = p.y - 54, ta = dir > 0 ? "start" : "middle", tx = dir > 0 ? bx + 21 : bx, ly = dir > 0 ? by - 1 : by - 37;
-        return <a key={"br-" + r.id} href={b.href} target={b.ext ? "_blank" : undefined} rel={b.ext ? "noopener" : undefined} className="rn br">
-          <title>{b.label}（支線，不計進度）{b.ext ? "：另開分頁" : ""}</title>
-          <path d={`M${p.x},${p.y}Q${p.x + 4 * dir},${by} ${bx},${by}`} className="spur-base" />
-          <path d={`M${p.x},${p.y}Q${p.x + 4 * dir},${by} ${bx},${by}`} className="spur" style={{ stroke: b.col }} />
-          <circle cx={bx} cy={by} r={15} fill="#fff" stroke={b.col} strokeWidth={4} />
-          <text x={bx} y={by + 5} textAnchor="middle" className="nt" fill={b.col}>{b.face}</text>
-          <text x={tx} y={ly} textAnchor={ta} className="nlab">{b.label}{b.ext ? " ↗" : ""}</text>
-          <text x={tx} y={ly + 15} textAnchor={ta} className="nlab2" fill={b.col}>{b.sub}</text>
-        </a>; })}
+      {/* 支線的站 */}
+      {brs.map(g => <a key={"bs-" + g.id} href={g.b.href} className="rn br">
+          <title>{g.b.label}（支線，不計進度）</title>
+          <circle cx={g.ex} cy={g.ey} r={17} fill="#fff" stroke={g.b.col} strokeWidth={4.5} />
+          <text x={g.ex} y={g.ey + 6} textAnchor="middle" className="nt" fill={g.b.col}>{g.b.face}</text>
+          {(() => { const side = (g.dir > 0 ? W - g.ex : g.ex) > 140, lx = side ? g.ex + g.dir * 24 : g.ex, ly = side ? g.ey - 2 : g.ey + 36, ta = side ? (g.dir > 0 ? "start" : "end") : "middle";
+            return <><text x={lx} y={ly} textAnchor={ta} className="nlab">支線｜{g.b.label}</text><text x={lx} y={ly + 16} textAnchor={ta} className="nlab2" fill={g.b.col}>{g.b.sub}</text></>; })()}
+        </a>)}
       {/* 小汽車 */}
       <g ref={carRef} className="car" transform={`translate(${startX},${p0.y})`} aria-hidden="true">
         <g transform="translate(-22,-27)">
@@ -468,18 +477,28 @@ function App() {
     prev.current = { route, done };
   }, [route, done]);
   useEffect(() => { if (cur) { const S = getStore(); if (S.last !== cur.id) { S.last = cur.id; saveStore(); } } }, [route]);
-  const fit = cur && !NOFIT.includes(route);
-  useEffect(() => { document.body.classList.toggle("lvl-mode", !!fit); return () => document.body.classList.remove("lvl-mode"); }, [fit]);
+  const brp = BR_PAGE[route], bi = brp ? ROUTES.findIndex(r => r.id === brp.at) : -1;
+  const fit = (cur && !NOFIT.includes(route)) || route === "exam";
+  const lvl = fit || route === "formative";
+  useEffect(() => { document.body.classList.toggle("lvl-mode", !!lvl); return () => document.body.classList.remove("lvl-mode"); }, [lvl]);
   const doneN = ROUTES.filter(r => isDone(r.id)).length;
   const nxt = ROUTES[i + 1];
   return <>
-    <header className={"top" + (cur ? " lvl" : "")}>
-      {cur ? <a className="home-btn" href="#/" aria-label="回賽道地圖"><span className="chk" aria-hidden="true" />賽道地圖</a>
+    <header className={"top" + (cur || brp ? " lvl" : "")}>
+      {cur || brp ? <a className="home-btn" href="#/" aria-label="回賽道地圖"><span className="chk" aria-hidden="true" />賽道地圖</a>
         : <a className="brand" href="#/"><Icon d={IC.map} /> <span>二元一次聯立方程式的幾何意義</span></a>}
       {cur && <div className="lvl-mid">
         <div className="lvl-ttl"><span className="lvl-no" style={{ background: GCOL[cur.grp] }}>第 {i + 1} 關</span><span className="ttl">{cur.title}</span><span className="lvl-star">★ {doneN}/{ROUTES.length}</span></div>
         <MiniTrack idx={i} carAt={done ? i + 1 : i} />
       </div>}
+      {brp && <div className="lvl-mid">
+        <div className="lvl-ttl"><span className="lvl-no" style={{ background: brp.col }}>支線</span><span className="ttl">{brp.title}</span><span className="lvl-star">從「{ROUTES[bi].short}」岔出・不計進度</span></div>
+        <MiniTrack idx={bi} carAt={bi} />
+      </div>}
+      {brp && <nav className="pn">
+        <button className="nb back" onClick={() => go("#/" + brp.at)} aria-label={"回到" + ROUTES[bi].short}>↩ 回{ROUTES[bi].short}</button>
+        <button className="nb" onClick={() => go("#/" + ROUTES[bi + 1].id)} aria-label="主線下一關">›</button>
+      </nav>}
       {cur && <nav className="pn">
         <button className="nb" disabled={i <= 0} onClick={() => go("#/" + ROUTES[i - 1].id)} aria-label="上一關">‹</button>
         <button className="nb" disabled={i >= ROUTES.length - 1} onClick={() => go("#/" + ROUTES[i + 1].id)} aria-label="下一關">›</button>
@@ -491,7 +510,7 @@ function App() {
       <button className="win-x" onClick={() => setWin(null)} aria-label="關閉">×</button>
     </div>}
     <main key={route}>{fit ? <Fit routeKey={route}>{page(route)}</Fit> : page(route)}</main>
-    {!fit && <footer className="foot2"><a href="#/">課程地圖</a>・<a href="#/report">前後測對照</a>・<a href="#/links">連結對照表</a>・<a href="#/teacher">教師看板</a></footer>}
+    {!lvl && <footer className="foot2"><a href="#/">課程地圖</a>・<a href="#/report">前後測對照</a>・<a href="#/links">連結對照表</a>・<a href="#/teacher">教師看板</a></footer>}
     <Keypad />
   </>;
 }
