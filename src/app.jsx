@@ -2,6 +2,7 @@ import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, 
 import { PlotPractice, LinesPractice, NumPractice, TestPage, TESTS, ITEM_TOPIC } from "./engines.jsx";
 import { Warmup, Intro, T1, T2, T3, T4 } from "./chess.jsx";
 import { T5, T6, SolveDraw, ExtFrac, ExtStory } from "./lines.jsx";
+import { ExamPage } from "./exam.jsx";
 import { createRoot as cr } from "react-dom/client";
 
 const iE = (a, b, c, show) => E(a, b, c, show);
@@ -86,6 +87,7 @@ function page(id) {
     case "report": return <Report />;
     case "teacher": return <Teacher />;
     case "links": return <Links />;
+    case "exam": return <ExamPage />;
     default:
       if (NUMS[id]) return <NumPractice key={id} id={id} {...NUMS[id]} next={n} />;
       return <CourseMap />;
@@ -105,6 +107,10 @@ const faceOf = r => {
 const labelOf = r => kindOf(r) === "small" ? "" : r.short;
 const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫直線", t4: "水平與鉛垂線", t5: "畫聯立圖形", t6: "交點就是解" };
 
+// 支線：從後測站岔出去，不計進度
+const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
+const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場", href: FORMATIVE_URL, ext: true, col: "#0F766E" },
+  "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
   const [w, setW] = useState([0, 0]);
@@ -191,6 +197,17 @@ function RaceTrack({ cur }) {
           <text x={p.x} y={p.y + (big ? 7 : 5)} textAnchor="middle" className={"nt" + (big ? " big" : "")} fill={dn ? "#fff" : col}>{dn && k !== "goal" ? "✓" : faceOf(r)}</text>
           {lab && <text x={p.x} y={p.y + rr + 18} textAnchor="middle" className="nlab">{lab}</text>}
           {TOPIC_NAME[r.id] && <text x={p.x} y={p.y + rr + 35} textAnchor="middle" className="nlab2" fill={col}>{TOPIC_NAME[r.id]}</text>}
+        </a>; })}
+      {/* 支線 */}
+      {ROUTES.map((r, i) => { const b = BRANCH[r.id]; if (!b) return null; const p = pos(i), q = pos(i + 1), dir = q.r === p.r ? (q.x > p.x ? -1 : 1) : 1, bx = p.x + 30 * dir, by = p.y - 54, ta = dir > 0 ? "start" : "middle", tx = dir > 0 ? bx + 21 : bx, ly = dir > 0 ? by - 1 : by - 37;
+        return <a key={"br-" + r.id} href={b.href} target={b.ext ? "_blank" : undefined} rel={b.ext ? "noopener" : undefined} className="rn br">
+          <title>{b.label}（支線，不計進度）{b.ext ? "：另開分頁" : ""}</title>
+          <path d={`M${p.x},${p.y}Q${p.x + 4 * dir},${by} ${bx},${by}`} className="spur-base" />
+          <path d={`M${p.x},${p.y}Q${p.x + 4 * dir},${by} ${bx},${by}`} className="spur" style={{ stroke: b.col }} />
+          <circle cx={bx} cy={by} r={15} fill="#fff" stroke={b.col} strokeWidth={4} />
+          <text x={bx} y={by + 5} textAnchor="middle" className="nt" fill={b.col}>{b.face}</text>
+          <text x={tx} y={ly} textAnchor={ta} className="nlab">{b.label}{b.ext ? " ↗" : ""}</text>
+          <text x={tx} y={ly + 15} textAnchor={ta} className="nlab2" fill={b.col}>{b.sub}</text>
         </a>; })}
       {/* 小汽車 */}
       <g ref={carRef} className="car" transform={`translate(${startX},${p0.y})`} aria-hidden="true">
@@ -374,6 +391,8 @@ function Links() {
     <p className="sub">每一段都有固定網址，可放進講義、學習單或簡報。</p>
     <table className="tbl links"><thead><tr><th>節次</th><th>段落</th><th>網址</th></tr></thead><tbody>
       {ROUTES.map(r => <tr key={r.id}><td>{r.grp}</td><td><a href={"#/" + r.id}>{r.title}</a></td><td className="mono">{SITE}#/{r.id}</td></tr>)}
+      <tr><td>支線</td><td><a href="#/exam">對應考題（會考・學力檢測・類篩選）</a></td><td className="mono">{SITE}#/exam</td></tr>
+      <tr><td>支線</td><td><a href={FORMATIVE_URL} target="_blank" rel="noopener">形成性評量（老師開場）</a></td><td className="mono">{FORMATIVE_URL}</td></tr>
       <tr><td>教師</td><td><a href="#/teacher">教師看板</a></td><td className="mono">{SITE}#/teacher</td></tr>
     </tbody></table>
   </div>;
