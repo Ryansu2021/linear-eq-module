@@ -113,6 +113,22 @@ const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html
 const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "", href: "#/formative", col: "#0F766E" },
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
 const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量", col: "#0F766E" } };
+// 補強標示：這個版本相對於文本補上的地方（方面｜做法）
+const BADGE = {
+  warmup: { k: "先備", a: "新增", t: "文本預設學生已經會描點；這裡先描 4 點、讀 3 點，確認描點能力。" },
+  t2: { k: "微調", a: "新增・補充", t: "新增「係數不是點」：2x + 3y = 6 會經過 (2, 3) 嗎？先猜、再代入、再畫圖。補充「半格」：整數格子之外的點也放得上去，看到直線是連續的。" },
+  t5: { k: "微調", a: "修正", t: "文本說兩條線的解「往 (2, 1) 靠近」，說不清楚在看什麼；改成看同一個 x 上兩點的「相差」變成 0。" },
+  t6: { k: "微調", a: "補充", t: "文本的交點都是整數，也只驗證「交點是解」；補上分數交點 (4/3, 4/3)，並問「反過來，解一定是交點嗎？」" },
+  "ext/frac": { k: "微調", a: "新增", t: "新的一關：交點是分數時，目測、拖動、代數三種結果對照，體會為什麼要用代數算。" },
+  "ext/story": { k: "微調", a: "新增", t: "新的一關：開場的攻擊路線情境放回聯立，兩支小隊在交點會合。" },
+  pre: { k: "評量", a: "補充・修正", t: "補充：線上作答，交卷自動傳給老師。修正：文本前測的錯字「x −+ 5y = b」改為「x + 5y = b」。" },
+  "post/a": { k: "評量", a: "修正", t: "第 5 題換數字，不和前測第 8 題重複，避免學生只是記住答案。" },
+  report: { k: "評量", a: "新增", t: "學生看到自己每題的前後測對錯，錯的題目直接連回對應的學習單元複習。" },
+  "br:post/b": { k: "評量", a: "新增", t: "課堂形成性評量：老師開場出題，學生用課堂代碼加入。" },
+  "br:post/d": { k: "評量", a: "新增", t: "對應會考、學力檢測原題，加上 2 題自行設計的類篩選試題。" }
+};
+const badgeOn = () => { try { return localStorage.getItem("lem-badges") !== "0"; } catch (e) { return true; } };
+const bw = b => 20 + b.k.length * 12.5 + 6 + b.a.length * 11.5;
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
   const [w, setW] = useState([0, 0]);
@@ -121,15 +137,16 @@ function useSize(ref) {
     return () => ro ? ro.disconnect() : window.removeEventListener("resize", f); }, []);
   return w;
 }
-function RaceTrack({ cur, br }) {
+function RaceTrack({ cur, br, badges }) {
   const box = React.useRef(null), carRef = React.useRef(null);
+  const [tip, setTip] = useState(null);
   const [BW, BH] = useSize(box);
   const n = ROUTES.length;
   // 依畫面大小挑選每列關卡數，讓整條賽道剛好放進一個畫面（不捲動）
   const RH = 176, R = RH / 2, PX = R + 30, TOP = 82, MINDX = 96;
   // 最後一列若有支線，底部多留空間給支線站
   const lastRowHasBr = C0 => Object.keys(BRANCH).some(id => Math.floor(ROUTES.findIndex(r => r.id === id) / C0) === Math.ceil(n / C0) - 1);
-  const botOf = C0 => lastRowHasBr(C0) ? 128 : 76;
+  const botOf = C0 => lastRowHasBr(C0) ? (badges ? 152 : 128) : 76;
   let best = { s: 0, C: 4 };
   if (BW && BH) for (let c = 3; c <= 12; c++) {
     const rws = Math.ceil(n / c), h = TOP + (rws - 1) * RH + botOf(c), wmin = 2 * PX + (c - 1) * MINDX;
@@ -229,6 +246,12 @@ function RaceTrack({ cur, br }) {
           {(() => { const side = (g.dir > 0 ? W - g.ex : g.ex) > 140, lx = side ? g.ex + g.dir * 24 : g.ex, ly = side ? g.ey - 2 : g.ey + 36, ta = side ? (g.dir > 0 ? "start" : "end") : "middle";
             return <><text x={lx} y={ly} textAnchor={ta} className="nlab">支線｜{g.b.label}</text>{g.b.sub && <text x={lx} y={ly + 16} textAnchor={ta} className="nlab2" fill={g.b.col}>{g.b.sub}</text>}</>; })()}
         </a>)}
+      {/* 補強標示徽章（點了看說明） */}
+      {badges && ROUTES.map((r, i) => { const b = BADGE[r.id]; if (!b) return null; const p = pos(i), big = kindOf(r) !== "small";
+        const rr = big ? 21 : 15, x0 = p.x - bw(b) / 2, y0 = p.y + rr + (TOPIC_NAME[r.id] ? 42 : labelOf(r) ? 25 : 8);
+        return <Badge key={"bd" + r.id} b={b} x={x0} y={y0} on={tip && tip.id === r.id} onPick={() => setTip(tip && tip.id === r.id ? null : { id: r.id, b, name: r.title.split("　")[0] })} />; })}
+      {badges && brs.map(g => { const b = BADGE["br:" + g.id]; if (!b) return null; const id = "br:" + g.id;
+        return <Badge key={"bd" + id} b={b} x={g.ex - bw(b) / 2} y={g.ey + 24} on={tip && tip.id === id} onPick={() => setTip(tip && tip.id === id ? null : { id, b, name: "支線　" + g.b.label })} />; })}
       {/* 小汽車 */}
       <g ref={carRef} className="car" transform={`translate(${startX},${p0.y})`} aria-hidden="true">
         <g transform="translate(-22,-27)">
@@ -242,7 +265,19 @@ function RaceTrack({ cur, br }) {
         </g>
       </g>
     </svg>}
+    {tip && <div className="btip" role="dialog" aria-label="補強說明">
+      <div className="btip-h"><span className="bdg">{tip.b.k}｜{tip.b.a}</span><b>{tip.name}</b><button className="btip-x" onClick={() => setTip(null)} aria-label="關閉">×</button></div>
+      <p>{tip.b.t}</p></div>}
   </div>;
+}
+function Badge({ b, x, y, on, onPick }) {
+  const w = bw(b);
+  return <g className={"badge" + (on ? " on" : "")} transform={`translate(${x},${y})`} onClick={e => { e.preventDefault(); e.stopPropagation(); onPick(); }} role="button" aria-label={`補強標示：${b.k}${b.a}`}>
+    <rect x={-4} y={-6} width={w + 8} height={32} fill="transparent" />
+    <rect width={w} height={19} rx={9.5} className="bd-bg" />
+    <text x={10} y={14} className="bd-k">{b.k}</text>
+    <text x={10 + b.k.length * 12.5 + 6} y={14} className="bd-a">{b.a}</text>
+  </g>;
 }
 function Flag({ x, y, label }) {
   const sq = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0) sq.push(<rect key={r + "-" + c} x={c * 6} y={r * 6} width={6} height={6} fill="#111" />);
@@ -262,6 +297,8 @@ function CourseMap() {
   const li = S.last ? ROUTES.findIndex(r => r.id === (brLast ? BR_PAGE[brLast].at : S.last)) : -1;
   const cur = li >= 0 ? (isDone(ROUTES[li].id) ? (ROUTES.slice(li + 1).find(r => !isDone(r.id)) || ROUTES.find(r => !isDone(r.id))) : ROUTES[li]) : ROUTES.find(r => !isDone(r.id));
   const doneN = ROUTES.filter(r => isDone(r.id)).length, all = ROUTES.length;
+  const [bOn, setBOn] = useState(badgeOn);
+  const toggleB = () => { const v = !bOn; setBOn(v); try { localStorage.setItem("lem-badges", v ? "1" : "0"); } catch (e) {} };
   return <div className="mapwrap">
     <div className="card hero2">
       <div className="hero-l">
@@ -278,12 +315,14 @@ function CourseMap() {
         <div className="hero-links"><a href="#/report">前後測對照</a>
           <details className="admin"><summary>⚙ 老師／換人</summary><div className="admin-in">
             <a href="#/teacher">教師看板</a><a href="#/links">連結對照表</a>
+            <button className="link" onClick={toggleB}>{bOn ? "隱藏補強標示" : "顯示補強標示"}</button>
             <button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button>
             <button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>
           </div></details></div>
       </div>
     </div>
-    <RaceTrack cur={brLast ? ROUTES[li] : cur} br={brLast ? BR_PAGE[brLast].at : null} />
+    {bOn && <div className="blegend"><span className="bdg">先備　微調　評量</span>黃色標示＝這個版本相對於文本補上的地方：<b>新增</b> 文本沒有／<b>補充</b> 文本有，再加一段／<b>修正</b> 文本有，但改過。點標示看說明。◆ 前測、後測都線上作答，自動傳給老師。</div>}
+    <RaceTrack cur={brLast ? ROUTES[li] : cur} br={brLast ? BR_PAGE[brLast].at : null} badges={bOn} />
   </div>;
 }
 

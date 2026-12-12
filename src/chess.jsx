@@ -4,6 +4,7 @@ import { NextBar } from "./engines.jsx";
 const EQ6 = E(1, 2, 6);
 const DECK = [[0, 3], [2, -2], [4, 1], [8, -1], [-2, -4], [2, 2], [3, 3], [6, 0], [1, 2], [-2, 4]];
 const ROUTE = E(3, -4, -5); // 開場攻擊路線
+const COEF = E(2, 3, 6); // 缺口 1：係數當坐標
 const P_CITY = [-3, -1], Y_CITY = [5, 5], SCHOOL = [2, 3];
 
 // ---------------- 暖身：描點與讀坐標 ----------------
@@ -108,9 +109,9 @@ const t1Stones = () => {
 
 // ---------------- 主題Ⅱ：解排成一直線 ----------------
 export function T2({ next }) {
-  const [st, up, reset] = useSec("t2", () => ({ stage: "shape", half: false, ext: [], pend: null, msg: null, school: "", schoolOk: false }));
+  const [st, up, reset] = useSec("t2", () => ({ stage: "shape", half: false, ext: [], pend: null, msg: null, school: "", schoolOk: false, cGuess: null, cCalc: "", cOk: false, cPts: [] }));
   const stones = t1Stones();
-  const stages = ["shape", "extend", "school", "done"];
+  const stages = ["shape", "extend", "coef", "school", "done"];
   const cur = stages.indexOf(st.stage);
   useEffect(() => { if (st.stage === "done") markDone("t2"); }, [st.stage]);
   const tap = (x, y) => {
@@ -137,7 +138,30 @@ export function T2({ next }) {
           up({ ext: [...st.ext, { x: st.pend.x, y: st.pend.y, ok }], pend: null, msg: ok ? { ok: true, t: `等於 6！${ptxt(st.pend.x, st.pend.y)} 沒擺棋子，但它也是解。` } : { ok: false, t: `等於 ${txt(t)}，不是 6，所以不是解。它是不是也不在線上？再找一個線上的點。` } });
         }}>檢查</Btn></div></>}
     <label className="chk"><input type="checkbox" checked={st.half} onChange={e => up({ half: e.target.checked })} /> 半格（棋盤只是輔助，格子可以再細分）</label>
-    {okCount >= 2 && <div className="row"><Btn onClick={() => up({ stage: "school", half: false, msg: { ok: true, t: "直線上的每一點都是 x + 2y = 6 的解；不在直線上的點都不是解。這條直線就是 x + 2y = 6 的「圖形」。" } })}>我發現了 →</Btn></div>}
+    {okCount >= 2 && <div className="row"><Btn onClick={() => up({ stage: "coef", half: false, msg: { ok: true, t: "直線上的每一點都是 x + 2y = 6 的解；不在直線上的點都不是解。這條直線就是 x + 2y = 6 的「圖形」。" } })}>我發現了 →</Btn></div>}
+  </>;
+  // 缺口 1：係數不是點（先猜 → 代入 → 畫圖）
+  const cPts = st.cPts || [];
+  const coefTap = (x, y) => {
+    if (st.stage !== "coef" || !st.cOk || cPts.length >= 2) return;
+    if (cPts.some(p => near(p[0], x) && near(p[1], y))) return up({ msg: { ok: false, t: "這個點已經點過了，再找另一個解。" } });
+    if (near(x, 2) && near(y, 3)) return up({ msg: { ok: false, t: "(2, 3) 剛剛代入是 13，不是解喔。再找一個讓 2x + 3y 等於 6 的點。" } });
+    if (!onEq(COEF, x, y)) return up({ msg: { ok: false, t: `你點的是 ${ptxt(x, y)}。代入 2x + 3y，會等於 6 嗎？可以先讓 x = 0 算 y，或讓 y = 0 算 x。` } });
+    const np = [...cPts, [x, y]];
+    up({ cPts: np, msg: { ok: true, t: np.length === 2 ? "兩個解決定一條直線：2x + 3y = 6 畫好了。看看 (2, 3) 在不在線上？" : `${ptxt(x, y)} 是解，再找一個。` } });
+  };
+  if (st.stage === "coef") task = <>
+    <p className="lead">有同學說：「<EqT e={COEF} /> 的前面是 2 和 3，所以它的圖形會經過 <b className="mf nowrap">(2, 3)</b>。」你覺得呢？</p>
+    {!st.cGuess && <div className="row wrap">{["會經過", "不會經過"].map(t => <Btn key={t} kind="ghost" onClick={() => up({ cGuess: t, msg: null })}>{t}</Btn>)}</div>}
+    {st.cGuess && <>
+      <p className="sub">你的猜測：{st.cGuess}</p>
+      <p className="lead">把 x = 2、y = 3 代入 2x + 3y，算出多少？</p>
+      <div className="row"><Field label="計算結果" value={st.cCalc} ok={st.cOk} onChange={v => up({ cCalc: v, msg: null })} />
+        {!st.cOk && <Btn kind="dark" onClick={() => near(parseAns(st.cCalc), 13) ? up({ cOk: true, msg: { ok: true, t: (st.cGuess === "會經過" ? "代入得到 13，不是 6！2 和 3 是 x、y 前面的「係數」，不是點的坐標。" : "沒錯，代入得到 13，不是 6。") + "所以 (2, 3) 不是解，不在圖形上。在坐標平面上找兩個解，畫出 2x + 3y = 6 看看。" } }) : up({ msg: { ok: false, t: "先算 2×2，再算 3×3，兩個相加。" } })}>檢查</Btn>}</div>
+      {st.cOk && cPts.length < 2 && <p className="sub">👆 找出 2x + 3y = 6 的兩個解，點在坐標平面上（已點 {cPts.length} / 2）。</p>}
+      {cPts.length >= 2 && <><div className="concl"><p>方程式前面的<b>係數</b>不是點的坐標。點在不在線上，要<b>代入</b>才知道。</p></div>
+        <div className="row"><Btn onClick={() => up({ stage: "school", msg: null })}>回答開場的問題 →</Btn></div></>}
+    </>}
   </>;
   if (st.stage === "school" || st.stage === "done") task = <>
     <p className="lead">回到開場的問題：從 P 城到 Y 城的攻擊路線是 <EqT e={ROUTE} />，🏫 學校在 <b className="mf">(2, 3)</b>。{guess && <>你當時猜「{guess}」。</>}</p>
@@ -148,12 +172,15 @@ export function T2({ next }) {
   const lines = st.stage !== "shape" ? [{ e: EQ6, op: .6 }] : [];
   return <Stage task={<>
     <h2>主題Ⅱ　二元一次方程式的圖形是直線</h2>
-    <Steps list={["看形狀", "延伸的點", "回答開場"]} cur={cur} />
+    <Steps list={["看形狀", "延伸的點", "係數不是點", "回答開場"]} cur={cur} />
     {task}
     <Msg m={st.msg} />
     {st.stage === "done" && <div className="row"><Btn kind="ghost" onClick={reset}>重做主題Ⅱ</Btn></div>}
     <NextBar next={st.stage === "done" && next} label="主題Ⅱ 練習" />
-  </>} board={st.stage === "school" || st.stage === "done"
+  </>} board={st.stage === "coef"
+    ? <Board R={8} onTap={coefTap} lines={cPts.length >= 2 ? [{ e: COEF, color: "#1D4ED8", op: .8 }] : []}
+      pts={[{ x: 2, y: 3, kind: "ring", color: "#B91C1C", label: cPts.length >= 2 ? "(2, 3) 不在線上" : "(2, 3)？", lx: 14, ly: -14, lc: "#B91C1C" }, ...cPts.map(p => ({ x: p[0], y: p[1], color: "#1D4ED8" }))]} />
+    : st.stage === "school" || st.stage === "done"
     ? <Board R={8} school={SCHOOL} lines={[{ e: ROUTE, color: "#7C3AED", op: .8 }]} pts={[...mapPts, ...(st.schoolOk ? [{ x: 2, y: 3, kind: "ring", color: "#B91C1C", label: "不在線上", lx: 14, ly: -14, lc: "#B91C1C" }] : [])]} />
     : <Board R={8} skin="wood" half={st.half} onTap={tap} lines={lines}
       pts={[...stones.map(s => ({ x: s.x, y: s.y, kind: s.sol ? "black" : "white" })), ...(st.stage === "extend" ? [{ x: -8, y: 7, kind: "ring", color: "#1F2937", dash: true }] : []), ...st.ext.map(e => ({ x: e.x, y: e.y, kind: e.ok ? "check" : "bad" })), ...(st.pend ? [{ x: st.pend.x, y: st.pend.y, kind: "ring" }] : [])]} />} />;

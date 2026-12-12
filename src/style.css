@@ -374,3 +374,22 @@ details.admin summary::-webkit-details-marker{display:none}
 
 .halo-t{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .board-wood .halo-t{stroke:#E8D3A2}
+
+/* ===== 補強標示徽章 ===== */
+.badge{cursor:pointer}
+.bd-bg{fill:#FFD60A;stroke:#111;stroke-width:1.5}
+.badge.on .bd-bg,.badge:hover .bd-bg{fill:#FFE866;stroke-width:2.5}
+.bd-k{font-size:12.5px;font-weight:900;fill:#111}
+.bd-sep{font-size:12px;fill:#111;opacity:.55}
+.bd-a{font-size:11.5px;font-weight:600;fill:#111}
+.race{position:relative}
+.btip{position:absolute;left:16px;bottom:16px;max-width:min(460px,calc(100% - 32px));background:#fff;border:2px solid #111;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,.25);padding:10px 14px 12px;z-index:5}
+.btip-h{display:flex;align-items:center;gap:8px}
+.btip-h b{font-size:15px}
+.btip p{margin-top:6px;font-size:15px;line-height:1.65;color:var(--ink)}
+.btip-x{margin-left:auto;background:none;border:none;font-size:26px;cursor:pointer;min-width:40px;min-height:40px;color:#475569}
+.bdg{display:inline-block;background:#FFD60A;color:#111;border:1.5px solid #111;border-radius:999px;padding:0 9px;font-size:12.5px;font-weight:900;white-space:nowrap;line-height:1.6}
+.blegend{margin:0;padding:6px 12px;font-size:13px;color:var(--ink2);line-height:1.6;background:#fff;border:1px solid var(--line);border-radius:12px}
+@media (max-height:700px){.blegend{font-size:12px;padding:3px 10px;margin-bottom:4px}}
+.blegend .bdg{margin-right:6px}
+.blegend b{color:var(--ink)}

@@ -157,6 +157,7 @@ export function Field({ value, onChange, ok, bad, label, wide }) {
   const me = useRef({}).current;
   me.onChange = onChange; me.value = () => value;
   const active = KB.active === me;
+  useEffect(() => { if (ok && KB.active === me) { KB.active = null; KB.set && KB.set(null); kbNotify(); } }, [ok]);
   useEffect(() => { const f = () => tick(t => t + 1); KB.subs.add(f); return () => { KB.subs.delete(f); if (KB.active === me) { KB.active = null; KB.set && KB.set(null); } }; }, []);
   return (
     <button type="button" aria-label={label} className={`field ${wide ? "field-wide" : ""} ${ok ? "field-ok" : bad ? "field-bad" : active ? "field-on" : ""}`}
