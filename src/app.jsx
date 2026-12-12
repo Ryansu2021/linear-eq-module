@@ -1,4 +1,4 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, Keypad, useStoreTick, getStore, resetStore, isDone, go, E, SITE, getGasUrl, GAS_URL_DEFAULT, flushOutbox, saveStore, Icon, IC } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, Keypad, useStoreTick, getStore, resetStore, isDone, markDone, go, E, SITE, getGasUrl, GAS_URL_DEFAULT, flushOutbox, saveStore, Icon, IC } from "./core.jsx";
 import { PlotPractice, LinesPractice, NumPractice, TestPage, TESTS, ITEM_TOPIC } from "./engines.jsx";
 import { Warmup, Intro, T1, T2, T3, T4 } from "./chess.jsx";
 import { T5, T6, SolveDraw, ExtFrac, ExtStory } from "./lines.jsx";
@@ -13,13 +13,13 @@ const NUMS = {
   "t2/p2": { intro: "主題Ⅱ 練習 2", q: <>已知二元一次方程式 2<i className="mf">x</i> − 5<i className="mf">y</i> = <i className="mf">b</i> 通過原點，求 b。</>, fields: [{ k: "b", label: "b", ans: 0 }],
     hints: ["原點的坐標是什麼？", "把 x = 0、y = 0 代入 2x − 5y。"], explain: "通過原點，所以 x = 0、y = 0 是解：2×0 − 5×0 = b，b = 0。", board: pin([{ x: 0, y: 0, kind: "ring", label: "原點" }]) },
   "t2/p3": { intro: "主題Ⅱ 練習 3", q: <>二元一次方程式 <EqT e={iE(1, -4, 9)} /> 與 x 軸交於 A 點，求 A 的坐標。</>, fields: [{ k: "x", label: "A 的 x", ans: 9 }, { k: "y", label: "A 的 y", ans: 0 }],
-    hints: ["x 軸上的點，哪一個坐標一定是 0？", "x 軸上的點 y = 0。把 y = 0 代入 x − 4y = 9。"], explain: "x 軸上任一點的 y 坐標都是 0：x − 0 = 9，A(9, 0)。", board: pin([], [{ e: iE(0, 1, 0), color: "#1D4ED8", width: 6, op: .35 }]) },
+    hints: ["x 軸上的點，哪一個坐標一定是 0？", "x 軸上的點 y = 0。把 y = 0 代入 x − 4y = 9。"], explain: "x 軸上任一點的 y 坐標都是 0：x − 0 = 9，A(9, 0)。", board: <Board R={10} lines={[{ e: iE(0, 1, 0), color: "#1D4ED8", width: 6, op: .35 }]} /> },
   "t2/p4": { intro: "主題Ⅱ 練習 4", q: <>二元一次方程式 <EqT e={iE(-3, 1, -6, "y = 3x − 6")} /> 與 y 軸交於 B 點，求 B 的坐標。</>, fields: [{ k: "x", label: "B 的 x", ans: 0 }, { k: "y", label: "B 的 y", ans: -6 }],
     hints: ["y 軸上的點，哪一個坐標一定是 0？", "y 軸上的點 x = 0。把 x = 0 代入 y = 3x − 6。"], explain: "y 軸上任一點的 x 坐標都是 0：y = 3×0 − 6 = −6，B(0, −6)。", board: pin([], [{ e: iE(1, 0, 0), color: "#1D4ED8", width: 6, op: .35 }]) },
   "t2/p5": { intro: "主題Ⅱ 練習 5", q: <>已知 (a, 1)、(−3, b) 都在二元一次方程式 <EqT e={iE(2, 1, 4)} /> 的圖形上，求 a、b。</>, fields: [{ k: "a", label: "a", ans: 1.5 }, { k: "b", label: "b", ans: 10 }],
     hints: ["點在圖形上，坐標就是解。分別把 (a, 1) 和 (−3, b) 代入 2x + y = 4。", "2a + 1 = 4；2×(−3) + b = 4。各自解出來。"], explain: "2a + 1 = 4，a = 3/2；−6 + b = 4，b = 10。" },
   "t2/p6": { intro: "主題Ⅱ 練習 6", q: <>已知 (2, −1)、(3, 2) 都在二元一次方程式 <i className="mf">y</i> = <i className="mf">ax</i> + <i className="mf">b</i> 的圖形上，求 a、b，寫出這個方程式。</>, fields: [{ k: "a", label: "a", ans: 3 }, { k: "b", label: "b", ans: -7 }],
-    hints: ["把兩個點分別代入 y = ax + b，會得到兩個方程式。", "−1 = 2a + b、2 = 3a + b，兩式相減消去 b。"], explain: "(2)−(1) 得 a = 3，代回得 b = −7，方程式是 y = 3x − 7。", board: pin([{ x: 2, y: -1, label: "(2, −1)" }, { x: 3, y: 2, label: "(3, 2)" }]) }
+    hints: ["把兩個點分別代入 y = ax + b，會得到兩個方程式。", "代入 (2, −1) 得 −1 = 2a + b……①；代入 (3, 2) 得 2 = 3a + b……②。②減①消去 b。"], explain: "代入兩點：−1 = 2a + b……①、2 = 3a + b……②。②−① 得 a = 3，代回①得 b = −7，方程式是 y = 3x − 7。", board: pin([{ x: 2, y: -1, label: "(2, −1)" }, { x: 3, y: 2, label: "(3, 2)" }]) }
 };
 const hintHV = (e, x, y) => `你點的是 (${String(x).replace("-", "−")}, ${String(y).replace("-", "−")})，代入 ${e.show} 會成立嗎？這條線上每一點的 ${e.b === 0 ? "x" : "y"} 坐標都一樣，先算出 ${e.b === 0 ? "x" : "y"} = ?`;
 
@@ -39,10 +39,10 @@ export const ROUTES = [
   { id: "t3/p2", grp: "第 3 節", title: "主題Ⅲ 練習 2　2x + 3y = 1", short: "練習 2" },
   { id: "post/b", grp: "第 3 節", title: "後測 B", short: "後測 B", test: true },
   { id: "t4", grp: "第 4 節", title: "主題Ⅳ　水平線與鉛垂線", short: "主題Ⅳ" },
-  { id: "t4/p1", grp: "第 4 節", title: "主題Ⅳ 練習 (1)　x = 2", short: "(1)" },
-  { id: "t4/p2", grp: "第 4 節", title: "主題Ⅳ 練習 (2)　y = −3", short: "(2)" },
-  { id: "t4/p3", grp: "第 4 節", title: "主題Ⅳ 練習 (3)　2x + 3 = 0", short: "(3)" },
-  { id: "t4/p4", grp: "第 4 節", title: "主題Ⅳ 練習 (4)　2y − 1 = 3", short: "(4)" },
+  { id: "t4/p1", grp: "第 4 節", title: "主題Ⅳ 練習 1　x = 2", short: "練習 1" },
+  { id: "t4/p2", grp: "第 4 節", title: "主題Ⅳ 練習 2　y = −3", short: "練習 2" },
+  { id: "t4/p3", grp: "第 4 節", title: "主題Ⅳ 練習 3　2x + 3 = 0", short: "練習 3" },
+  { id: "t4/p4", grp: "第 4 節", title: "主題Ⅳ 練習 4　2y − 1 = 3", short: "練習 4" },
   { id: "post/c", grp: "第 4 節", title: "後測 C", short: "後測 C", test: true },
   { id: "t5", grp: "第 5 節", title: "主題Ⅴ　畫出聯立方程式的圖形", short: "主題Ⅴ" },
   { id: "t6", grp: "第 6 節", title: "主題Ⅵ　交點就是聯立方程式的解", short: "主題Ⅵ" },
@@ -72,10 +72,10 @@ function page(id) {
     case "t3/p1": return <LinesPractice key={id} id={id} eqs={[iE(2, -1, 2)]} intro="主題Ⅲ 練習 1" next={n} />;
     case "t3/p2": return <LinesPractice key={id} id={id} eqs={[iE(2, 3, 1)]} intro="主題Ⅲ 練習 2" next={n} />;
     case "t4": return <T4 next={n} />;
-    case "t4/p1": return <LinesPractice key={id} id={id} eqs={[iE(1, 0, 2, "x = 2")]} intro="主題Ⅳ 練習 (1)" hint={hintHV} next={n} />;
-    case "t4/p2": return <LinesPractice key={id} id={id} eqs={[iE(0, 1, -3, "y = −3")]} intro="主題Ⅳ 練習 (2)" hint={hintHV} next={n} />;
-    case "t4/p3": return <LinesPractice key={id} id={id} eqs={[iE(2, 0, -3, "2x + 3 = 0")]} intro="主題Ⅳ 練習 (3)" hint={hintHV} needHalf next={n} />;
-    case "t4/p4": return <LinesPractice key={id} id={id} eqs={[iE(0, 2, 4, "2y − 1 = 3")]} intro="主題Ⅳ 練習 (4)" hint={hintHV} next={n} />;
+    case "t4/p1": return <LinesPractice key={id} id={id} eqs={[iE(1, 0, 2, "x = 2")]} intro="主題Ⅳ 練習 1" hint={hintHV} next={n} />;
+    case "t4/p2": return <LinesPractice key={id} id={id} eqs={[iE(0, 1, -3, "y = −3")]} intro="主題Ⅳ 練習 2" hint={hintHV} next={n} />;
+    case "t4/p3": return <LinesPractice key={id} id={id} eqs={[iE(2, 0, -3, "2x + 3 = 0")]} intro="主題Ⅳ 練習 3" hint={hintHV} needHalf next={n} />;
+    case "t4/p4": return <LinesPractice key={id} id={id} eqs={[iE(0, 2, 4, "2y − 1 = 3")]} intro="主題Ⅳ 練習 4" hint={hintHV} next={n} />;
     case "t5": return <T5 next={n} />;
     case "t6": return <T6 next={n} />;
     case "t6/ex": return <SolveDraw key={id} id={id} eqs={[iE(1, 2, 1), iE(1, -2, 5)]} title="主題Ⅵ 範例" next={n} nextLabel="練習" />;
@@ -110,9 +110,9 @@ const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫�
 
 // 支線：從後測站岔出去，不計進度
 const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
-const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場", href: "#/formative", col: "#0F766E" },
+const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "老師開場用", href: "#/formative", col: "#0F766E" },
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
-const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量（老師開場）", col: "#0F766E" } };
+const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量（老師開場用）", col: "#0F766E" } };
 const GCOL = { "課前": "#475569", "第 1–2 節": "#2F7D6D", "第 3 節": "#1D4ED8", "第 4 節": "#B45309", "第 5 節": "#7C3AED", "第 6 節": "#C2410C", "延伸": "#0E7490", "總結": "#A16207" };
 function useSize(ref) {
   const [w, setW] = useState([0, 0]);
@@ -166,7 +166,7 @@ function RaceTrack({ cur, br }) {
   useEffect(() => {
     if (!W || !carRef.current) return;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const from = -1, dur = reduce ? 0 : Math.min(2600, 500 + 90 * (target + 1));
+    const from = -1, dur = reduce ? 0 : Math.min(1500, 400 + 45 * (target + 1));
     let raf, t0;
     const place = t => { const q = at(t), flip = Math.cos(q.a * Math.PI / 180) < -0.01;
       carRef.current.setAttribute("transform", `translate(${q.x},${q.y - 6}) rotate(${flip ? q.a - 180 : q.a}) scale(${flip ? -1.7 : 1.7},1.7)`); };
@@ -175,7 +175,7 @@ function RaceTrack({ cur, br }) {
     // 停在支線：主線開到岔出的站，再沿支線開到支線站
     const sp = br && box.current ? box.current.querySelector(`path[data-br="${br}"]`) : null, L = sp ? sp.getTotalLength() : 0;
     const stop = Math.max(0, L - 52);   // 停在支線站前約 52px，不蓋住站名
-    const spur = ts => { if (!sp) return; if (!t0) t0 = ts; const k = reduce ? 1 : Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - k, 3), l = Math.max(1, stop * (0.1 + 0.9 * e));
+    const spur = ts => { if (!sp) return; if (!t0) t0 = ts; const k = reduce ? 1 : Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - k, 3), l = Math.max(1, stop * (0.1 + 0.9 * e));
       const a = sp.getPointAtLength(l), b = sp.getPointAtLength(Math.max(0, l - 2)), ang = Math.atan2(a.y - b.y, a.x - b.x) * 180 / Math.PI, flip = Math.cos(ang * Math.PI / 180) < -0.01;
       const sc = 1.7 - 0.45 * e;   // 開進支線時車子稍微縮小，停在支線站前面
       carRef.current.setAttribute("transform", `translate(${a.x},${a.y - 4}) rotate(${flip ? ang - 180 : ang}) scale(${flip ? -sc : sc},${sc})`);
@@ -210,6 +210,7 @@ function RaceTrack({ cur, br }) {
         const big = k !== "small", rr = big ? 21 : 15, lab = labelOf(r);
         return <a key={r.id} href={"#/" + r.id} className={"rn" + (on ? " on" : "")}>
           <title>{r.title}{dn ? "（已完成）" : ""}</title>
+          <circle cx={p.x} cy={p.y} r={Math.max(rr + 8, 26)} className="hit" />
           {on && <circle cx={p.x} cy={p.y} r={rr + 8} className="halo" style={{ stroke: col }} />}
           {k === "test"
             ? <rect x={p.x - rr * .85} y={p.y - rr * .85} width={rr * 1.7} height={rr * 1.7} rx={5} transform={`rotate(45 ${p.x} ${p.y})`} fill={dn ? col : "#fff"} stroke={col} strokeWidth={4} />
@@ -221,6 +222,7 @@ function RaceTrack({ cur, br }) {
       {/* 支線的站 */}
       {brs.map(g => <a key={"bs-" + g.id} href={g.b.href} className="rn br">
           <title>{g.b.label}（支線，不計進度）</title>
+          <circle cx={g.ex} cy={g.ey} r={28} className="hit" />
           {br === g.id && <circle cx={g.ex} cy={g.ey} r={25} className="halo" style={{ stroke: g.b.col }} />}
           <circle cx={g.ex} cy={g.ey} r={17} fill="#fff" stroke={g.b.col} strokeWidth={4.5} />
           <text x={g.ex} y={g.ey + 6} textAnchor="middle" className="nt" fill={g.b.col}>{g.b.face}</text>
@@ -272,7 +274,13 @@ function CourseMap() {
         return <a key={g} href={"#/" + rs[0].id} className={"sec" + (d === rs.length ? " full" : "")} style={{ "--c": GCOL[g] }}><i />{g === "課前" ? "前測" : g === "總結" ? "終點" : g.replace(/ /g, "")}{WORLD[g] === "起點" || WORLD[g] === "終點" ? "" : " " + WORLD[g]}<b>{d === rs.length ? "✓" : `${d}/${rs.length}`}</b></a>; })}</div>
       <div className="hero-r">
         {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
-        <div className="hero-links"><a href="#/report">前後測對照</a>・<a href="#/teacher">教師看板</a>・<a href="#/links">連結對照表</a>・<button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>・<button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button></div>
+        {S.outbox && S.outbox.length > 0 && <div className="sendwarn small">⚠ 還有 {S.outbox.length} 筆結果沒傳給老師 <button className="link" onClick={() => flushOutbox()}>再傳一次</button></div>}
+        <div className="hero-links"><a href="#/report">前後測對照</a>
+          <details className="admin"><summary>⚙ 老師／換人</summary><div className="admin-in">
+            <a href="#/teacher">教師看板</a><a href="#/links">連結對照表</a>
+            <button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button>
+            <button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>
+          </div></details></div>
       </div>
     </div>
     <RaceTrack cur={brLast ? ROUTES[li] : cur} br={brLast ? BR_PAGE[brLast].at : null} />
@@ -282,9 +290,11 @@ function CourseMap() {
 // ---------------- 前後測對照 ----------------
 const POST_OF = { i1: "post/a", i5: "post/a", i6: "post/a", i7: "post/a", i8: "post/a", i2: "post/b", i3: "post/c", i4: "post/d" };
 // 「在哪裡複習」連回該題對應的學習單元（不是後測）
-const REVIEW_OF = { i1: ["t1", "t2"], i2: ["t3"], i3: ["t4"], i4: ["t5", "t6"], i5: ["t1"], i6: ["t1"], i7: ["t1"], i8: ["t6"] };
+const REVIEW_OF = { i1: ["t1", "t2"], i2: ["t3"], i3: ["t4"], i4: ["t5", "t6"], i5: ["t2/p1"], i6: ["t2/p2"], i7: ["t2/p5"], i8: ["t6"] };
+const reviewName = id => { const r = ROUTES.find(x => x.id === id); return r.title.split("　")[0]; };
 function Report() {
   useStoreTick();
+  useEffect(() => { markDone("report"); }, []);   // 看到對照表＝完成最後一關
   const S = getStore(); const pre = S.tests.pre;
   const ids = Object.keys(ITEM_TOPIC);
   const mark = v => v === undefined ? <span className="sub">未做</span> : v ? "✓ 對" : "✗ 錯";
@@ -295,9 +305,10 @@ function Report() {
     <h2>我的前後測對照</h2>
     <p className="lead">前測 {preN === null ? "未做" : `${preN} / 8`}　→　後測 {postDone ? `${postN} / ${postDone}` : "未做"}{postDone < 8 && postDone > 0 && <span className="sub">（還有 {8 - postDone} 題後測沒做）</span>}</p>
     <table className="cmp"><thead><tr><th>題目</th><th>前測</th><th>後測</th><th>在哪裡複習</th></tr></thead><tbody>
-      {ids.map((i, k) => <tr key={i} className={pre && pre.items[i] === 0 && postVals[k] === 1 ? "up" : ""}><td>{ITEM_TOPIC[i]}</td><td>{mark(pre && pre.items[i])}</td><td><b>{mark(postVals[k])}</b></td><td>{REVIEW_OF[i].map((id, n) => <React.Fragment key={id}>{n > 0 && "、"}<a href={"#/" + id}>{ROUTES.find(r => r.id === id).short}</a></React.Fragment>)}</td></tr>)}
+      {ids.map((i, k) => <tr key={i} className={pre && pre.items[i] === 0 && postVals[k] === 1 ? "up" : ""}><td>{ITEM_TOPIC[i]}</td><td>{mark(pre && pre.items[i])}</td><td><b>{mark(postVals[k])}</b></td><td>{REVIEW_OF[i].map((id, n) => <React.Fragment key={id}>{n > 0 && "、"}<a href={"#/" + id}>{reviewName(id)}</a></React.Fragment>)}</td></tr>)}
     </tbody></table>
     <p className="sub">綠底：前測錯、後測對，進步了！</p>
+    <div className="finish"><span className="win-flag" aria-hidden="true" /><b>完賽！</b>{ROUTES.filter(r => isDone(r.id)).length >= ROUTES.length ? `${ROUTES.length} 關全部完成，恭喜你跑完整條賽道！` : `已完成 ${ROUTES.filter(r => isDone(r.id)).length} / ${ROUTES.length} 關，還沒完成的關卡可以從賽道地圖回去補。`}</div>
   </div>;
 }
 
@@ -453,12 +464,15 @@ function Fit({ children, routeKey }) {
     let raf = 0;
     const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const aw = o.clientWidth, ah = o.clientHeight;
+      // 手機直放、或高度很矮（手機橫放）：一欄、原尺寸、可以上下捲動，不整頁縮小
+      const scroll = aw < 980 && (aw <= ah || ah < 560);
+      o.classList.toggle("scroll", scroll);
       // 設計寬度：橫向畫面用兩欄（至少 980），直向窄畫面用一欄
-      const dw = aw >= 980 ? Math.min(aw, 1240) : (aw > ah ? 980 : Math.max(aw, 360));
+      const dw = scroll ? Math.max(aw, 340) : aw >= 980 ? Math.min(aw, 1240) : 980;
       if (Math.abs(parseFloat(el.style.width) - dw) > .5) { el.style.width = dw + "px"; }
       const ch = el.scrollHeight || 1;
-      const s = Math.min(1.3, aw / dw, ah / ch);
-      setSt({ s, w: dw, left: Math.max(0, (aw - dw * s) / 2), top: Math.max(0, (ah - ch * s) / 2 * 0.35) });
+      const s = scroll ? Math.min(1, aw / dw) : Math.min(1.3, aw / dw, ah / ch);
+      setSt({ s, w: dw, left: Math.max(0, (aw - dw * s) / 2), top: scroll ? 0 : Math.max(0, (ah - ch * s) / 2 * 0.35), h: scroll ? ch * s : 0 });
     }); };
     f();
     const ro = new ResizeObserver(f); ro.observe(o); ro.observe(el);
@@ -466,6 +480,7 @@ function Fit({ children, routeKey }) {
   }, [routeKey]);
   return <div className="fitbox" ref={outer}>
     <div className="fitin" ref={inner} style={{ width: st.w, transform: `translate(${st.left}px,${st.top}px) scale(${st.s})` }}>{children}</div>
+    {st.h > 0 && <div style={{ height: st.h }} aria-hidden="true" />}
   </div>;
 }
 const NOFIT = ["teacher", "links"];
@@ -488,13 +503,18 @@ function App() {
     if (prev.current.route !== route) setWin(null);
     prev.current = { route, done };
   }, [route, done]);
-  useEffect(() => { const id = cur ? cur.id : (BR_PAGE[route] ? route : null); if (id) { const S = getStore(); if (S.last !== id) { S.last = id; saveStore(); } } }, [route]);
+  useEffect(() => { const id = cur ? cur.id : (BR_PAGE[route] ? route : null); if (!id) return; const S = getStore();
+    // 剛從支線按「↩ 回後測」：地圖上車子仍停在支線站；去了其他關卡才回到主線
+    if (BR_PAGE[S.last] && BR_PAGE[S.last].at === id) return;
+    if (S.last !== id) { S.last = id; saveStore(); } }, [route]);
   const brp = BR_PAGE[route], bi = brp ? ROUTES.findIndex(r => r.id === brp.at) : -1;
   const fit = (cur && !NOFIT.includes(route)) || route === "exam";
   const lvl = fit || route === "formative";
   useEffect(() => { document.body.classList.toggle("lvl-mode", !!lvl); return () => document.body.classList.remove("lvl-mode"); }, [lvl]);
   const doneN = ROUTES.filter(r => isDone(r.id)).length;
   const nxt = ROUTES[i + 1];
+  // 跳關提醒：後測前面（同一節）還有沒完成的關卡
+  const skipN = cur && cur.test && cur.id !== "pre" && !isDone(cur.id) ? (() => { let k = i - 1, c = 0; while (k > 0 && !ROUTES[k].test) { if (!isDone(ROUTES[k].id)) c++; k--; } return c; })() : 0;
   return <>
     <header className={"top" + (cur || brp ? " lvl" : "")}>
       {cur || brp ? <a className="home-btn" href="#/" aria-label="回賽道地圖"><span className="chk" aria-hidden="true" />賽道地圖</a>
@@ -521,6 +541,7 @@ function App() {
       {nxt && <button className="btn btn-main win-go" onClick={() => go("#/" + nxt.id)}>開往下一關：{nxt.short} →</button>}
       <button className="win-x" onClick={() => setWin(null)} aria-label="關閉">×</button>
     </div>}
+    {skipN > 0 && <div className="skipnote" role="note">這份{cur.short}前面還有 {skipN} 關沒完成，可以先回去做，也可以直接作答。</div>}
     <main key={route}>{fit ? <Fit routeKey={route}>{page(route)}</Fit> : page(route)}</main>
     {!lvl && <footer className="foot2"><a href="#/">課程地圖</a>・<a href="#/report">前後測對照</a>・<a href="#/links">連結對照表</a>・<a href="#/teacher">教師看板</a></footer>}
     <Keypad />

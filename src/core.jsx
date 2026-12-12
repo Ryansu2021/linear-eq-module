@@ -42,6 +42,16 @@ export const eqStr = e => e.show || `${lhs(e)} = ${txt(e.c)}`;
 export const E = (a, b, c, show) => ({ a, b, c, ...(show ? { show } : {}) });
 export const yOf = (e, x) => (e.c - e.a * x) / e.b;
 export const xOf = (e, y) => (e.c - e.b * y) / e.a;
+// 代入提示：題目寫成 y = … 時沿用題目的寫法
+export const subMsg = (e, x, y) => {
+  const m = e.show && /^y\s*=\s*(.+)$/.exec(e.show);
+  if (m) return `把 x = ${txt(x)} 代入 ${m[1]}，算出來會等於 y = ${txt(y)} 嗎？`;
+  return `把 x = ${txt(x)}、y = ${txt(y)} 代入 ${lhs(e)}，算出來會等於 ${txt(e.c)} 嗎？`;
+};
+// 目測值：剛好是半格就用分數，其他用一位小數
+export const gtxt = v => (Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 ? txt(v) : dtxt(v));
+// 輸入格式檢查
+export const badFormat = s => s !== undefined && s !== null && String(s).trim() !== "" && isNaN(parseAns(s));
 export const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ================= 進度儲存 =================
@@ -115,8 +125,14 @@ export const mathify = s => {
 };
 export const mt = v => mathify(txt(v));
 export const mpt = (x, y) => mathify(ptxt(x, y));
+// 坐標、短算式不要斷行
+const NW = /(\([^()（）]{1,26}\)|[xyabc]\s?=\s?[−-]?\d+(?:[./]\d+)?)/g;
+export const nowrapify = s => {
+  if (typeof s !== "string") return s;
+  return s.split(NW).map((p, i) => i % 2 ? <span key={"n" + i} className="nowrap">{mathify(p)}</span> : <Fragment key={"t" + i}>{mathify(p)}</Fragment>);
+};
 export const Msg = ({ m }) => m ? (
-  <div role="status" className={`msg ${m.ok ? "msg-ok" : "msg-hint"}`}><span className="msg-ic">{m.ok ? "✔" : "✎"}</span><span>{mathify(m.t)}</span></div>
+  <div role="status" className={`msg ${m.tip ? "msg-tip" : m.ok ? "msg-ok" : "msg-hint"}`}><span className="msg-ic">{m.tip ? "💡" : m.ok ? "✔" : "✎"}</span><span>{nowrapify(m.t)}</span></div>
 ) : null;
 export const Num = ({ v }) => {
   if (v === undefined || v === null || isNaN(v)) return <span>?</span>;
@@ -144,7 +160,7 @@ export function Field({ value, onChange, ok, bad, label, wide }) {
   useEffect(() => { const f = () => tick(t => t + 1); KB.subs.add(f); return () => { KB.subs.delete(f); if (KB.active === me) { KB.active = null; KB.set && KB.set(null); } }; }, []);
   return (
     <button type="button" aria-label={label} className={`field ${wide ? "field-wide" : ""} ${ok ? "field-ok" : bad ? "field-bad" : active ? "field-on" : ""}`}
-      onClick={ev => { if (ok) return; KB.active = me; KB.set && KB.set({ me, label }); kbNotify(); const el = ev.currentTarget; if (window.innerWidth < 860) setTimeout(() => { const r = el.getBoundingClientRect(); window.scrollBy({ top: r.top - window.innerHeight * 0.22, behavior: "smooth" }); }, 60); }}>
+      onClick={ev => { if (ok) return; KB.active = me; KB.set && KB.set({ me, label, v: value || "" }); kbNotify(); const el = ev.currentTarget; setTimeout(() => { const sc = el.closest(".fitbox.scroll"); const r = el.getBoundingClientRect(); if (sc) sc.scrollBy({ top: r.top - window.innerHeight * 0.25, behavior: "smooth" }); else if (window.innerWidth < 860) window.scrollBy({ top: r.top - window.innerHeight * 0.22, behavior: "smooth" }); }, 60); }}>
       <InputVal s={value} />{ok && <span className="ok-mark">✔</span>}
     </button>
   );
@@ -160,8 +176,9 @@ export function Keypad() {
     if (k === "C") v = ""; else if (k === "B") v = v.slice(0, -1);
     else if (k === "/") { if (!v.includes("/")) v = v + "/"; }
     else if (k === "-") v = v.startsWith("-") ? v.slice(1) : "-" + v;
+    else if (k === ".") { const part = v.split("/").pop(); if (!part.includes(".")) v = v + (part === "" || part === "-" ? "0." : "."); }
     else v = v + k;
-    me.onChange(v);
+    me.onChange(v); setSt(s => s ? { ...s, v } : s);
   };
   const close = () => { KB.active = null; setSt(null); kbNotify(); };
   useEffect(() => {
@@ -183,7 +200,7 @@ export function Keypad() {
   const startDrag = e => { const r = e.currentTarget.parentNode.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; drag.current = { dx: p.clientX - r.left, dy: p.clientY - r.top }; };
   return (
     <div className="keypad" style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : null} onClick={e => e.stopPropagation()}>
-      <div className="kp-grip" onMouseDown={startDrag} onTouchStart={startDrag}><Icon d={IC.grip} /><span>{st.label}</span></div>
+      <div className="kp-grip" onMouseDown={startDrag} onTouchStart={startDrag} title="按住這裡可以拖動鍵盤"><Icon d={IC.grip} /><span className="kp-lab">{st.label} =</span><span className="kp-val"><InputVal s={st.v} /></span><span className="kp-drag">拖動</span></div>
       <div className="kp-keys">
         {["7", "8", "9", "B", "4", "5", "6", "C", "1", "2", "3", "-", "0", ".", "/", "OK"].map(k => (
           <button key={k} className={`kp k-${k === "/" ? "frac" : k === "-" ? "neg" : k}`} onClick={() => k === "OK" ? close() : press(k)}>
@@ -290,10 +307,11 @@ export const Stage = ({ task, board }) => {
       if (twoCol) {
         const cs = getComputedStyle(S), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
         const scr = S.getBoundingClientRect().height / (S.offsetHeight || 1);   // 外層縮放比例
-        const avail = G.getBoundingClientRect().height / scr - pad;
+        const BD = G.firstElementChild || G;   // 以坐標平面本身的高度為準（graph 欄會被拉高）
+        const avail = BD.getBoundingClientRect().height / scr - pad;
         const hAt = v => { I.style.zoom = v; return I.getBoundingClientRect().height / scr; };
-        let lo = 1, hi = 2.1;
-        if (hAt(1) >= avail) z = 1;
+        let lo = 0.72, hi = 2.1;
+        if (hAt(lo) >= avail) z = lo;
         else if (hAt(hi) <= avail) z = hi;
         else { for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (hAt(m) <= avail) lo = m; else hi = m; } z = lo; }
       }
@@ -302,11 +320,13 @@ export const Stage = ({ task, board }) => {
     }); };
     fit();
     const ro = new ResizeObserver(() => { if (!busy) fit(); });
-    ro.observe(G); ro.observe(I);
+    ro.observe(G); ro.observe(I); if (G.firstElementChild) ro.observe(G.firstElementChild);
     return () => { ro.disconnect(); cancelAnimationFrame(raf); };
   }, []);
-  return <div className="stage"><section className="task card" ref={sec}><div className="task-in" ref={inn}>{task}</div></section><section className="graph" ref={gr}>{board}</section></div>;
+  return <div className="stage"><section className="task card" ref={sec}><div className="task-in" ref={inn}>{task}</div></section><section className="graph" ref={gr}>{board === null ? <Scratch /> : board}</section></div>;
 };
+// 計算題：右邊不放空白坐標平面，改成計算提示區（維持版面）
+export const Scratch = () => <div className="board scratch"><div><b>✎ 這一題用「代入」計算</b><p>不需要畫圖。先在紙上把數字代進方程式，算好再填答案。</p></div></div>;
 export const Steps = ({ list, cur }) => (
   <ol className="steps">{list.map((t, i) => <li key={t} className={i === cur ? "on" : i < cur ? "past" : ""}>{i < cur ? "✓ " : `${i + 1} `}{t}</li>)}</ol>
 );

@@ -17,7 +17,7 @@ export function Warmup({ next }) {
   const tap = (x, y) => {
     if (!plotting) return;
     const [tx, ty] = st.plot[st.i];
-    if (near(x, tx) && near(y, ty)) up({ placed: [...st.placed, [tx, ty]], i: st.i + 1, msg: { ok: true, t: `${ptxt(tx, ty)} 放對了。` } });
+    if (near(x, tx) && near(y, ty)) up({ placed: [...st.placed, [tx, ty]], i: st.i + 1, msg: { ok: true, t: st.i + 1 >= st.plot.length ? `${ptxt(tx, ty)} 放對了，${st.plot.length} 個點都描好了！接下來換讀坐標。` : `${ptxt(tx, ty)} 放對了。` } });
     else up({ msg: { ok: false, t: placeFeedback(x, y, tx, ty) } });
   };
   const checkRead = () => {
@@ -40,7 +40,7 @@ export function Warmup({ next }) {
 }
 
 // ---------------- 開場情境 ----------------
-const mapPts = [{ x: P_CITY[0], y: P_CITY[1], kind: "dot", color: "#7C3AED", label: "P 城" }, { x: Y_CITY[0], y: Y_CITY[1], kind: "dot", color: "#7C3AED", label: "Y 城", lx: -40 }];
+const mapPts = [{ x: P_CITY[0], y: P_CITY[1], kind: "dot", color: "#7C3AED", label: "P 城", lx: -48, ly: -12 }, { x: Y_CITY[0], y: Y_CITY[1], kind: "dot", color: "#7C3AED", label: "Y 城", lx: -40 }];
 export function Intro({ next }) {
   const [st, up] = useSec("intro", { stage: 0, guess: null });
   useEffect(() => { if (st.stage >= 2) markDone("intro"); }, [st.stage]);
@@ -57,7 +57,7 @@ export function Intro({ next }) {
       <p className="lead">🏫 學校在 <b className="mf">(2, 3)</b>。這條攻擊路線<b>會不會經過學校</b>？</p>
       <div className="row wrap">{["會經過", "不會經過", "看不出來"].map(t => <Btn key={t} kind={st.guess === t ? "main" : "ghost"} onClick={() => up({ guess: t, stage: 2 })}>{t}</Btn>)}</div>
     </>}
-    {st.stage >= 2 && <Msg m={{ ok: true, t: `你的猜測是「${st.guess}」。光用眼睛看，很難確定！要怎麼確定呢？先學會判斷「一個點在不在一條線上」，在主題Ⅱ的最後回來回答。` }} />}
+    {st.stage >= 2 && <Msg m={{ tip: true, t: `你的猜測是「${st.guess}」。光用眼睛看，很難確定！要怎麼確定呢？先學會判斷「一個點在不在一條線上」，在主題Ⅱ的最後回來回答。` }} />}
     <NextBar next={st.stage >= 2 && next} label="進入主題Ⅰ" />
   </>} board={<Board R={8} school={SCHOOL} segs={st.stage >= 1 ? [{ p: P_CITY, q: Y_CITY, color: "#7C3AED", width: 5, dash: "none" }] : []} pts={mapPts} />} />;
 }
@@ -74,7 +74,7 @@ export function T1({ next }) {
     const v = parseAns(st.calc);
     if (isNaN(v)) return up({ msg: { ok: false, t: "請先填入你算出的數。" } });
     if (near(v, val)) up({ step: "judge", msg: { ok: true, t: `算對了：等於 ${txt(v)}。` } });
-    else up({ msg: { ok: false, t: `再算一次：先算 2y（y = ${txt(y)}），再加上 x（x = ${txt(x)}）；注意負號。` } });
+    else up({ msg: { ok: false, t: `再算一次：先算 2y（y = ${txt(y)}），再加上 x（x = ${txt(x)}）${x < 0 || y < 0 ? "；注意負號" : ""}。` } });
   };
   const judge = yes => {
     const truth = near(val, 6);
@@ -88,7 +88,7 @@ export function T1({ next }) {
   };
   return <Stage task={<>
     <h2>主題Ⅰ　哪些是 <EqT e={EQ6} /> 的解？</h2>
-    <p className="sub">牌卡 {Math.min(st.ci + 1, DECK.length)} / {DECK.length}　● 黑子 = 是解　○ 白子 = 不是解</p>
+    <p className="sub">牌卡 {Math.min(st.ci + 1, DECK.length)} / {DECK.length}　<span className="nowrap">● 黑子 = 是解</span>　<span className="nowrap">○ 白子 = 不是解</span></p>
     {!over && <>
       <div className="card-face mf">x = {mt(x)}，y = {mt(y)}</div>
       {st.step === "calc" && <><p className="lead">代入左邊 <b>x + 2y</b>，算出多少？</p><div className="row"><Field label="計算結果" value={st.calc} onChange={v => up({ calc: v, msg: null })} /><Btn kind="dark" onClick={checkCalc}>檢查</Btn></div></>}
