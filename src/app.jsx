@@ -1,4 +1,5 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, Keypad, useStoreTick, getStore, resetStore, isDone, markDone, go, E, SITE, getGasUrl, GAS_URL_DEFAULT, flushOutbox, saveStore, Icon, IC } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, EqT, Pt, Stage, Keypad, useStoreTick, getStore, resetStore, isDone, markDone, go, E, SITE, getGasUrl, GAS_URL_DEFAULT, flushOutbox, saveStore, Icon, IC, getTeacher, setTeacher, isOwnerTeacher, OWNER_G, gasOf, gFromUrl, teacherLink, pendingSend, pendingLocal, assignLocalToTeacher } from "./core.jsx";
+import qrcode from "qrcode-generator";
 import { PlotPractice, LinesPractice, NumPractice, TestPage, TESTS, ITEM_TOPIC } from "./engines.jsx";
 import { Warmup, Intro, T1, T2, T3, T4 } from "./chess.jsx";
 import { T5, T6, SolveDraw, ExtFrac, ExtStory } from "./lines.jsx";
@@ -86,6 +87,7 @@ function page(id) {
     case "ext/story": return <ExtStory next={n} />;
     case "report": return <Report />;
     case "teacher": return <Teacher />;
+    case "setup": return <Setup />;
     case "links": return <Links />;
     case "exam": return <ExamPage />;
     case "formative": return <FormativePage url={FORMATIVE_URL} />;
@@ -110,7 +112,9 @@ const TOPIC_NAME = { t1: "哪些是解", t2: "圖形是直線", t3: "兩點畫�
 
 // 支線：從後測站岔出去，不計進度
 const FORMATIVE_URL = "https://ryansu2021.github.io/formative-check/route-a.html?role=teacher&unit=%E4%B8%83%E4%B8%8B2-2";
-const BRANCH = { "post/b": { face: "形", label: "形成性評量", sub: "", href: "#/formative", col: "#0F766E" },
+// 形成性評量支線：只在蘇老師自己的版本（或沒有老師連結時）顯示；研習教師的專用連結不顯示
+const SHOW_FORM = !getTeacher() || isOwnerTeacher();
+const BRANCH = { ...(SHOW_FORM ? { "post/b": { face: "形", label: "形成性評量", sub: "", href: "#/formative", col: "#0F766E" } } : {}),
   "post/d": { face: "考", label: "對應考題", sub: "會考・學力檢測", href: "#/exam", col: "#7C3AED" } };
 const BR_PAGE = { exam: { at: "post/d", title: "支線　對應考題：會考・學力檢測・類篩選", col: "#7C3AED" }, formative: { at: "post/b", title: "支線　形成性評量", col: "#0F766E" } };
 // 補強標示：這個版本相對於文本補上的地方（方面｜做法）
@@ -298,6 +302,7 @@ function CourseMap() {
   const cur = li >= 0 ? (isDone(ROUTES[li].id) ? (ROUTES.slice(li + 1).find(r => !isDone(r.id)) || ROUTES.find(r => !isDone(r.id))) : ROUTES[li]) : ROUTES.find(r => !isDone(r.id));
   const doneN = ROUTES.filter(r => isDone(r.id)).length, all = ROUTES.length;
   const [bOn, setBOn] = useState(badgeOn);
+  const T = getTeacher();
   const toggleB = () => { const v = !bOn; setBOn(v); try { localStorage.setItem("lem-badges", v ? "1" : "0"); } catch (e) {} };
   return <div className="mapwrap">
     <div className="card hero2">
@@ -311,10 +316,13 @@ function CourseMap() {
         return <a key={g} href={"#/" + rs[0].id} className={"sec" + (d === rs.length ? " full" : "")} style={{ "--c": GCOL[g] }}><i />{g === "課前" ? "前測" : g === "總結" ? "終點" : g.replace(/ /g, "")}{WORLD[g] === "起點" || WORLD[g] === "終點" ? "" : " " + WORLD[g]}<b>{d === rs.length ? "✓" : `${d}/${rs.length}`}</b></a>; })}</div>
       <div className="hero-r">
         {cur ? <Btn onClick={() => go("#/" + cur.id)}>▶ {isDone("pre") ? "繼續" : "先做前測"}{isDone("pre") ? "：" + cur.title.split("　")[0] : ""}</Btn> : <span className="clear">🎉 全部破關！</span>}
-        {S.outbox && S.outbox.length > 0 && <div className="sendwarn small">⚠ 還有 {S.outbox.length} 筆結果沒傳給老師 <button className="link" onClick={() => flushOutbox()}>再傳一次</button></div>}
+        {T ? <div className="sendto small">📮 成績傳給：<b>{T.n || "老師"}</b></div>
+          : <div className="sendwarn small">⚠ 沒有老師的專用連結：成績只存在這台裝置。請用老師給的連結開啟。</div>}
+        {pendingSend().length > 0 && <div className="sendwarn small">⚠ 還有 {pendingSend().length} 筆結果沒傳出去 <button className="link" onClick={() => flushOutbox()}>再傳一次</button></div>}
+        {T && pendingLocal().length > 0 && <div className="sendwarn small">這台裝置有 {pendingLocal().length} 筆在連上老師前完成的結果 <button className="link" onClick={() => { if (confirm(`要把這 ${pendingLocal().length} 筆結果傳給「${T.n || "老師"}」嗎？\n（如果不是你自己的作答，請按取消）`)) assignLocalToTeacher(); }}>傳給{T.n || "老師"}</button></div>}
         <div className="hero-links"><a href="#/report">前後測對照</a>
           <details className="admin"><summary>⚙ 老師／換人</summary><div className="admin-in">
-            <a href="#/teacher">教師看板</a><a href="#/links">連結對照表</a>
+            <a href="#/teacher">教師看板</a><a href="#/setup">教師設定（產生專用連結）</a><a href="#/links">連結對照表</a>
             <button className="link" onClick={toggleB}>{bOn ? "隱藏補強標示" : "顯示補強標示"}</button>
             <button className="link" onClick={() => { if (confirm("要換另一位同學使用這台裝置嗎？\n會清除作答進度和班級座號（已傳給老師的不受影響）。")) { resetStore(false); location.hash = "#/pre"; location.reload(); } }}>換一位同學</button>
             <button className="link" onClick={() => { if (confirm("要清除這台裝置上的所有進度與前後測紀錄嗎？（已傳給老師的不受影響）")) { resetStore(); location.hash = "#/"; } }}>清除進度</button>
@@ -365,15 +373,98 @@ const demoRows = () => {
 };
 const TEACHER_URL = "https://script.google.com/macros/s/AKfycbzTl5UzqsBGo24NN8PW_y8PySSU_XoGNatjTRDN4dJxJlJOy98c2UODnI2XO-vHWeP_3w/exec";
 function Teacher() {
-  if (!location.search.includes("demo")) return <div className="card narrow">
+  if (location.search.includes("demo")) return <TeacherDemo />;
+  const T = getTeacher();
+  if (T && T.g === OWNER_G) return <div className="card narrow">
     <h2>教師看板</h2>
-    <p className="lead">課程擁有者用 Google 帳號直接進入；其他老師輸入「訪客密碼」也能查看。學生拿到網址，沒有密碼也看不到資料。</p>
+    <p className="lead">課程擁有者用 Google 帳號直接進入；其他老師輸入「訪客密碼」也能查看。</p>
     <div className="row wrap"><a className="btn btn-main" href={TEACHER_URL} target="_blank" rel="noopener">課程擁有者：用 Google 帳號開啟 →</a>
-      <a className="btn btn-ghost" href={GAS_URL_DEFAULT} target="_blank" rel="noopener">其他老師：輸入訪客密碼開啟 →</a></div>
-    <p className="sub">訪客密碼由課程擁有者在看板上按「設定訪客密碼」自行設定與更換。若用 Google 帳號開啟時顯示「無法開啟檔案」，通常是瀏覽器同時登入了多個 Google 帳號：請改用無痕視窗只登入教師帳號。</p>
+      <a className="btn btn-ghost" href={GAS_URL_DEFAULT} target="_blank" rel="noopener">輸入訪客密碼開啟 →</a></div>
+    <p className="sub">若用 Google 帳號開啟時顯示「無法開啟檔案」，通常是瀏覽器同時登入了多個 Google 帳號：請改用無痕視窗只登入教師帳號。</p>
     <p className="sub">想先看看看板長什麼樣子：<a href="?demo=1#/teacher">範例資料</a></p>
   </div>;
-  return <TeacherDemo />;
+  if (T) return <div className="card narrow">
+    <h2>教師看板</h2>
+    <p className="lead">這台裝置連到「<b>{T.n || "老師"}</b>」的試算表。看板資料只在那份試算表裡。</p>
+    <div className="row wrap"><a className="btn btn-main" href={gasOf(T.g)} target="_blank" rel="noopener">開啟{T.n || "老師"}的教師看板 →</a><a className="btn btn-ghost" href="#/setup">教師設定</a></div>
+    <p className="sub">看板密碼寫在那份試算表「設定」工作表的 B2。想先看看看板長什麼樣子：<a href="?demo=1#/teacher">範例資料</a></p>
+  </div>;
+  return <div className="card narrow">
+    <h2>教師看板</h2>
+    <p className="lead">每位老師的學生成績都存在<b>老師自己的</b> Google 試算表。還沒設定的老師，請先到「教師設定」建立自己的試算表與專用連結。</p>
+    <div className="row wrap"><a className="btn btn-main" href="#/setup">前往教師設定 →</a></div>
+    <p className="sub">想先看看看板長什麼樣子：<a href="?demo=1#/teacher">範例資料</a></p>
+  </div>;
+}
+// ---------------- 教師設定：每位老師用自己的 Google 試算表 ----------------
+const TEMPLATE_COPY = "https://docs.google.com/spreadsheets/d/1CQpoK2zpSilcufi76bD1xJpBWKLggmI_bsoIb8q40Bk/copy";   // 範本試算表的「建立副本」連結
+function QR({ text, size = 220 }) {
+  const svg = React.useMemo(() => { const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }, [text]);
+  return <div className="qrbox" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+function qrPng(text, name) {
+  const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
+  const n = q.getModuleCount(), cell = 12, m = 4, W = (n + m * 2) * cell, c = document.createElement("canvas"); c.width = c.height = W;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, W); x.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
+  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = name; a.click();
+}
+function Setup() {
+  const T0 = getTeacher();
+  const [url, setUrl] = useState(T0 && T0.g !== OWNER_G ? gasOf(T0.g) : "");
+  const [name, setName] = useState(T0 && T0.g !== OWNER_G ? T0.n || "" : "");
+  const [st, setSt] = useState(null);   // null | {ok, msg}
+  const [busy, setBusy] = useState(false);
+  const g = gFromUrl(url);
+  const link = g ? teacherLink(g, name.trim()) : "";
+  const check = async () => {
+    if (!g) { setSt({ ok: false, msg: "網址格式不對：應該像 https://script.google.com/macros/s/……/exec" }); return; }
+    setBusy(true); setSt(null);
+    try {
+      const r = await fetch(gasOf(g) + "?ping=1"); const j = await r.json();
+      if (j && j.ok && j.app === "lem") setSt({ ok: true, msg: j.hasPw ? "連線成功！學生交卷會寫進你的試算表。" : "連線成功！別忘了在試算表「設定」工作表的 B2 填入看板密碼。" });
+      else setSt({ ok: false, msg: "連得到，但不是這個課程的範本程式。請確認是從範本「建立副本」後部署的。" });
+    } catch (e) { setSt({ ok: false, msg: "連不到這個網址。請確認：部署類型是「網頁應用程式」、執行身分「我」、誰可以存取「所有人」，並且完成了授權。" }); }
+    setBusy(false);
+  };
+  return <div className="setup">
+    <div className="card"><h2>教師設定：用你自己的 Google 試算表收前後測</h2>
+      <p className="lead">學生的成績只會寫進<b>你自己的</b>試算表，課程網頁和其他老師都看不到。設定一次約 10 分鐘。</p></div>
+    <div className="card"><h3>1. 複製範本試算表</h3>
+      <p>{TEMPLATE_COPY ? <a className="btn btn-main" href={TEMPLATE_COPY} target="_blank" rel="noopener">建立範本副本 →</a> : <span className="sendwarn">範本連結準備中</span>}</p>
+      <p className="sub">用你自己的 Google 帳號（建議個人 Gmail；部分學校帳號不允許「所有人」存取）。副本會存在你的雲端硬碟。</p></div>
+    <div className="card"><h3>2. 部署成網頁應用程式</h3>
+      <ol className="steps-ol">
+        <li>在副本試算表上方選「<b>擴充功能 → Apps Script</b>」。</li>
+        <li>右上角「<b>部署 → 新增部署作業</b>」，齒輪選「<b>網頁應用程式</b>」。</li>
+        <li>執行身分選「<b>我</b>」，誰可以存取選「<b>所有人</b>」，按「部署」。</li>
+        <li>出現授權畫面：選你的帳號 →「<b>進階</b>」→「前往（不安全）」→「允許」。這是你自己的程式，只會存取這份試算表。</li>
+        <li>複製「<b>網頁應用程式網址</b>」（…/exec 結尾）。</li>
+        <li>回到試算表，在「<b>設定</b>」工作表的 <b>B2</b> 填一組看板密碼（第一次連線後才會出現這張工作表）。</li>
+      </ol></div>
+    <div className="card"><h3>3. 貼上網址，產生你的專用連結</h3>
+      <label className="lbl">網頁應用程式網址<input value={url} onChange={e => { setUrl(e.target.value); setSt(null); }} placeholder="https://script.google.com/macros/s/……/exec" /></label>
+      <label className="lbl">你的稱呼（學生畫面會顯示「成績傳給：…」）<input value={name} maxLength={30} onChange={e => setName(e.target.value)} placeholder="例如 王老師" /></label>
+      <div className="row wrap"><Btn onClick={check} disabled={busy}>{busy ? "檢查中…" : "檢查連線"}</Btn></div>
+      {st && <p className={st.ok ? "sendto" : "sendwarn"}>{st.ok ? "✔ " : "⚠ "}{st.msg}</p>}
+      {g && st && st.ok && <div className="linkout">
+        <div className="qrcol"><QR text={link} /><Btn kind="ghost" onClick={() => qrPng(link, "專用連結QR_" + (name.trim() || "老師") + ".png")}>下載 QR Code</Btn></div>
+        <div className="lkcol">
+          <p className="sub">把這個連結或 QR Code 發給學生。學生用它開過一次，那台裝置就會記住你，之後學生從互動連結版 PDF 或電子書的 QR Code 進來，成績也會傳給你。</p>
+          <p className="mono linkbox">{link}</p>
+          <div className="row wrap">
+            <Btn kind="ghost" onClick={() => { try { navigator.clipboard.writeText(link); setSt({ ...st, copied: true }); } catch (e) {} }}>{st.copied ? "已複製 ✓" : "複製連結"}</Btn>
+            <a className="btn btn-ghost" href={gasOf(g)} target="_blank" rel="noopener">開啟我的教師看板</a>
+            <Btn kind="ghost" onClick={() => { setTeacher({ g, n: name.trim() }); location.href = SITE + "#/"; }}>這台裝置也設為我的班級</Btn>
+          </div>
+        </div></div>}
+    </div>
+    <div className="card"><h3>常見問題</h3>
+      <p><b>學生沒有用我的連結進來會怎樣？</b>成績只會存在學生的裝置上，不會傳給任何人；畫面會提醒學生改用老師給的連結。</p>
+      <p><b>換一台平板給下一位同學？</b>首頁「⚙ 老師／換人 → 換一位同學」。裝置會繼續記住你是老師，只清除上一位同學的作答。</p>
+      <p><b>想看看板長什麼樣子？</b><a href="?demo=1#/teacher">範例資料</a></p>
+    </div>
+  </div>;
 }
 function TeacherDemo() {
   const [url, setUrl] = useState(getGasUrl());
@@ -465,6 +556,7 @@ function Links() {
       <tr><td>支線</td><td><a href="#/exam">對應考題（會考・學力檢測・類篩選）</a></td><td className="mono">{SITE}#/exam</td></tr>
       <tr><td>支線</td><td><a href={FORMATIVE_URL} target="_blank" rel="noopener">形成性評量</a></td><td className="mono">{FORMATIVE_URL}</td></tr>
       <tr><td>教師</td><td><a href="#/teacher">教師看板</a></td><td className="mono">{SITE}#/teacher</td></tr>
+      <tr><td>教師</td><td><a href="#/setup">教師設定（專用連結）</a></td><td className="mono">{SITE}#/setup</td></tr>
     </tbody></table>
   </div>;
 }
@@ -522,7 +614,7 @@ function Fit({ children, routeKey }) {
     {st.h > 0 && <div style={{ height: st.h }} aria-hidden="true" />}
   </div>;
 }
-const NOFIT = ["teacher", "links"];
+const NOFIT = ["teacher", "links", "setup"];
 function App() {
   const [route, setRoute] = useState(() => location.hash.replace(/^#\/?/, ""));
   useEffect(() => { const h = () => { setRoute(location.hash.replace(/^#\/?/, "")); window.scrollTo(0, 0); }; window.addEventListener("hashchange", h); return () => window.removeEventListener("hashchange", h); }, []);

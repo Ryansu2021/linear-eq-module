@@ -1,4 +1,4 @@
-import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, retakeTest, resetStore, lhs, mt, mpt, mathify, subMsg, badFormat } from "./core.jsx";
+import { React, useState, useEffect, Fragment, Board, Btn, Msg, Field, EqT, Pt, Stage, Steps, useSec, markDone, near, onEq, txt, ptxt, parseAns, eqStr, lineThrough, getStore, saveStore, queueResult, go, retakeTest, resetStore, lhs, mt, mpt, mathify, subMsg, badFormat, getTeacher, pendingSend, pendingLocal } from "./core.jsx";
 
 const COLORS = ["#1D4ED8", "#C2410C"];
 export const NextBar = ({ next, label }) => next ? <div className="next"><Btn onClick={() => go("#/" + next)}>{label || "下一段"} →</Btn></div> : null;
@@ -137,7 +137,8 @@ export function StudentForm({ onDone }) {
   const ok = clsOk && seatOk;
   return <div className="card narrow">
     <h2>先填寫你的資料</h2>
-    <p className="sub">前測、後測的結果會傳給老師。</p>
+    {getTeacher() ? <p className="sendto">📮 前測、後測的結果會傳給：<b>{getTeacher().n || "你的老師"}</b></p>
+      : <p className="sendwarn">⚠ 你不是從老師給的連結進來的，結果<b>只會存在這台裝置</b>，不會傳給老師。請改用老師給的連結或 QR Code 開啟。</p>}
     <label className="lbl">班級<input value={f.cls} inputMode="numeric" onChange={e => setF({ ...f, cls: e.target.value })} placeholder="例如 701" /></label>
     <label className="lbl">座號<input value={f.seat} inputMode="numeric" onChange={e => setF({ ...f, seat: e.target.value })} placeholder="例如 12" /></label>
     {f.cls.trim() && !clsOk && <p className="err">班級請填 3～4 位數字，例如 701。</p>}
@@ -230,7 +231,7 @@ export function TestResult({ tid, next }) {
         {T.items.map(t => <tr key={t.id}><td>{ITEM_TOPIC[t.id]}</td><td>{pre ? (pre.items[t.id] ? "✓ 對" : "✗ 錯") : "未做"}</td><td><b>{r.items[t.id] ? "✓ 對" : "✗ 錯"}</b></td></tr>)}
       </tbody></table>
     </>}
-    <p className={S.outbox.length ? "sendwarn" : "sub"}>{S.outbox.length ? `⚠ 還有 ${S.outbox.length} 筆結果沒傳給老師（暫存在這台裝置，連上網路後會自動再傳）。` : "✔ 結果已傳給老師。"}{S.student ? `（作答者：${S.student.cls} 班 ${S.student.seat} 號${S.student.name ? " " + S.student.name : ""}）` : ""}</p>
+    <p className={pendingSend().length ? "sendwarn" : "sub"}>{!getTeacher() ? "這份結果只存在這台裝置（沒有用老師的專用連結開啟，所以沒有傳給老師）。" : pendingSend().length ? `⚠ 還有 ${pendingSend().length} 筆結果還沒傳給${getTeacher().n || "老師"}（暫存在這台裝置，連上網路後會自動再傳）。` : `✔ 結果已傳給${getTeacher().n || "老師"}。`}{S.student ? `（作答者：${S.student.cls} 班 ${S.student.seat} 號${S.student.name ? " " + S.student.name : ""}）` : ""}</p>
     <NextBar next={next} label="繼續" />
     <div className="row wrap retake">
       <Btn kind="ghost" onClick={() => { if (confirm(`要重新做「${T.title}」嗎？\n重新交卷後，老師的看板會以最新這一次為準。`)) { retakeTest(tid); location.reload(); } }}>↻ 重新做{T.title}</Btn>

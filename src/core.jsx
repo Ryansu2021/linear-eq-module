@@ -3,8 +3,27 @@ export { React, useState, useEffect, useRef, useCallback, useMemo, Fragment };
 
 // ================= 設定 =================
 export const SITE = "https://ryansu2021.github.io/linear-eq-module/";
-export const GAS_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx4L93qAeJG_WCwCfzFC0v-_VYrh5xMtLR-ruZQenfdD0dbJHPv_6GK6Ck1B0FXAHSozA/exec";
-export const getGasUrl = () => { try { return localStorage.getItem("lem-gas") || GAS_URL_DEFAULT; } catch (e) { return GAS_URL_DEFAULT; } };
+export const OWNER_G = "AKfycbx4L93qAeJG_WCwCfzFC0v-_VYrh5xMtLR-ruZQenfdD0dbJHPv_6GK6Ck1B0FXAHSozA";   // 蘇老師自己的回傳部署
+export const gasOf = g => `https://script.google.com/macros/s/${g}/exec`;
+export const GAS_URL_DEFAULT = gasOf(OWNER_G);
+export const G_RE = /^[A-Za-z0-9_-]{20,140}$/;
+export const gFromUrl = u => { const m = /\/macros\/s\/([A-Za-z0-9_-]{20,140})\/(exec|dev)/.exec(String(u || "").trim()); return m ? m[1] : (G_RE.test(String(u || "").trim()) ? String(u).trim() : null); };
+export const teacherLink = (g, n) => SITE + "?g=" + encodeURIComponent(g) + (n ? "&n=" + encodeURIComponent(n) : "");
+// 老師的專用連結：…/linear-eq-module/?g=部署代碼&n=稱呼。開過一次，這台裝置就記住這位老師。
+const TKEY = "lem-teacher";
+try {
+  const q = new URLSearchParams(location.search), g = q.get("g");
+  if (g && G_RE.test(g)) {
+    localStorage.setItem(TKEY, JSON.stringify({ g, n: (q.get("n") || "").slice(0, 30), at: Date.now() }));
+    q.delete("g"); q.delete("n"); const rest = q.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  }
+} catch (e) {}
+export const getTeacher = () => { try { const t = JSON.parse(localStorage.getItem(TKEY)); return t && G_RE.test(t.g) ? t : null; } catch (e) { return null; } };
+export const setTeacher = t => { try { if (t) localStorage.setItem(TKEY, JSON.stringify({ ...t, at: Date.now() })); else localStorage.removeItem(TKEY); } catch (e) {} };
+export const isOwnerTeacher = () => { const t = getTeacher(); return !!t && t.g === OWNER_G; };
+// 沒有老師的專用連結＝不回傳（成績只存在這台裝置）
+export const getGasUrl = () => { const t = getTeacher(); return t ? gasOf(t.g) : null; };
 
 // ================= 數學工具 =================
 export const near = (a, b) => Math.abs(a - b) < 1e-7;
@@ -85,21 +104,29 @@ export const markDone = id => { STORE.sec[id] = { ...(STORE.sec[id] || {}), done
 export const isDone = id => !!(STORE.sec[id] && STORE.sec[id].done);
 
 // ================= 回傳老師 =================
+// 每筆結果記住交卷當時要送給哪位老師（to）；to 為 null＝當時沒有老師連結，不送
+const destOf = rec => rec.to === undefined ? GAS_URL_DEFAULT : rec.to;   // 舊版暫存（沒有 to）原本就是要給蘇老師
+export const pendingSend = () => (STORE.outbox || []).filter(r => destOf(r));
+export const pendingLocal = () => (STORE.outbox || []).filter(r => !destOf(r));
+let flushing = false;
 export async function flushOutbox() {
-  const url = getGasUrl();
-  if (!url || !STORE.outbox.length) return;
+  if (flushing || !STORE.outbox.length) return; flushing = true;
   const rest = [];
   for (const rec of STORE.outbox) {
+    const url = destOf(rec);
+    if (!url) { rest.push(rec); continue; }
     try {
-      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) });
-      rec.sentAt = Date.now();
+      const { to, ...body } = rec;
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     } catch (e) { rest.push(rec); }
   }
-  STORE.outbox = rest; saveStore();
+  STORE.outbox = rest; flushing = false; saveStore();
 }
 export function queueResult(rec) {
-  STORE.outbox.push(rec); saveStore(); flushOutbox();
+  STORE.outbox.push({ ...rec, to: getGasUrl() }); saveStore(); flushOutbox();
 }
+// 在連上老師之前完成的結果：學生確認後，改送給現在這位老師
+export function assignLocalToTeacher() { const url = getGasUrl(); if (!url) return; STORE.outbox.forEach(r => { if (!destOf(r)) r.to = url; }); saveStore(); flushOutbox(); }
 if (typeof window !== "undefined") { window.addEventListener("online", flushOutbox); setTimeout(flushOutbox, 1500); }
 
 // ================= 外觀元件 =================

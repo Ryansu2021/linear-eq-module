@@ -393,3 +393,17 @@ details.admin summary::-webkit-details-marker{display:none}
 @media (max-height:700px){.blegend{font-size:12px;padding:3px 10px;margin-bottom:4px}}
 .blegend .bdg{margin-right:6px}
 .blegend b{color:var(--ink)}
+
+/* ===== 教師專用連結／教師設定 ===== */
+.sendto{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;border-radius:10px;padding:8px 12px;font-weight:600;margin:10px 0}
+.sendto.small{font-size:13px;padding:4px 10px;margin:6px 0}
+.setup{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.setup h3{margin:0 0 8px;font-size:18px}
+.setup p{line-height:1.7}
+.steps-ol{margin:6px 0 0 1.4em;line-height:1.9}
+.linkout{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.qrcol{display:flex;flex-direction:column;gap:8px;align-items:center}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.qrbox svg{width:100%;height:100%;display:block}
+.lkcol{flex:1;min-width:260px}
+.linkbox{word-break:break-all;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
