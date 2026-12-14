@@ -3238,4 +3238,59 @@ function pgList(k){
   document.addEventListener('dragend',()=>{ DF=-1; document.querySelectorAll('#fxd .pgt2').forEach(x=>x.classList.remove('dragging','dropL','dropR')); });
 })();
 /*@@PGORD_END@@*/
-</script></body></html>
+</script><!--MYTHPOP-->
+<style>
+.myk{cursor:pointer;border-radius:50%;box-shadow:0 0 0 .12em color-mix(in srgb,var(--accent,#C2410C) 35%,transparent);background:color-mix(in srgb,var(--accent,#C2410C) 10%,transparent);transition:background .15s}
+.myk:hover,.myk.on{background:color-mix(in srgb,var(--accent,#C2410C) 28%,transparent)}
+#mythpop{position:fixed;z-index:99999;max-width:min(420px,92vw);background:#fff;color:#1F2937;border:2px solid #1F2937;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.28);padding:12px 16px 14px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.65;display:none}
+#mythpop .mh{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+#mythpop .mn{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#C2410C;color:#fff;font-size:15px;flex:none}
+#mythpop .mx{margin-left:auto;background:none;border:none;font-size:26px;line-height:1;cursor:pointer;color:#475569;min-width:40px;min-height:40px}
+#mythpop p{margin:6px 0 0}
+#mythpop .ms{margin-top:8px;font-size:13px;color:#64748B}
+</style>
+<script>
+(function(){
+  var M={
+    "①":["描點：把一個點拆成兩個點","把 (3, −2) 拆成 x 軸上的 3、y 軸上的 −2 兩個點來描，而不是描出一個點。"],
+    "②":["不知道線上的點就是解","不知道直線上每一點的坐標，代入方程式都會成立，也就是方程式的解。"],
+    "③":["以為直線只有兩個點","畫直線只描兩個點就連起來，以為線上只有這兩個點；其實一條直線上有無限多個點，分數坐標的點也在線上。"],
+    "④":["把係數當成坐標","把方程式前面的係數當成點，例如以為 2x + 3y = 6 的圖形會經過 (2, 3)。"],
+    "⑤":["畫不出 x = c、y = c","只有一個未知數的方程式，例如 y = 3、x = −2，畫不出它們的圖形是水平線、鉛垂線。"],
+    "⑥":["不知道聯立的解就是交點","不知道聯立方程式的解，就是兩條直線的交點。"]
+  };
+  var RE=/[①②③④⑤⑥]/;
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,svg:1,SVG:1,TITLE:1};
+  function ok(t){var e=t.parentElement;if(!e)return false;
+    for(var a=e;a;a=a.parentElement){if(SKIP[a.tagName]||a.id==="mythpop"||(a.classList&&(a.classList.contains("myk")||a.classList.contains("mykw"))))return false;if(a.isContentEditable)return false;}
+    var b=e.closest("li,p,td,th,h1,h2,h3,h4,h5,div");return !!(b&&b.textContent.indexOf("迷思")>=0);}
+  function wrap(t){var s=t.nodeValue,f=document.createDocumentFragment(),last=0;
+    s.replace(/[①②③④⑤⑥]/g,function(ch,i){if(i>last)f.appendChild(document.createTextNode(s.slice(last,i)));
+      var sp=document.createElement("span");sp.className="myk";sp.setAttribute("data-m",ch);sp.setAttribute("role","button");sp.setAttribute("tabindex","0");sp.title="迷思"+ch+"："+M[ch][0];sp.textContent=ch;f.appendChild(sp);last=i+1;return ch;});
+    if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));
+    var w=document.createElement("span");w.className="mykw";w.appendChild(f);t.parentNode.replaceChild(w,t);}
+  function scan(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return RE.test(n.nodeValue)?1:3;}}),L=[],n;
+    while((n=w.nextNode()))if(ok(n))L.push(n);L.forEach(wrap);}
+  var pend=false;function later(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{scan();}catch(e){}});}
+  var pop=document.createElement("div");pop.id="mythpop";pop.setAttribute("role","dialog");document.body.appendChild(pop);
+  var cur=null;
+  function hide(){pop.style.display="none";if(cur)cur.classList.remove("on");cur=null;}
+  function show(el){var ch=el.getAttribute("data-m"),m=M[ch];if(!m)return;if(cur)cur.classList.remove("on");cur=el;el.classList.add("on");
+    pop.innerHTML='<div class="mh"><span class="mn">'+("①②③④⑤⑥".indexOf(ch)+1)+'</span><span>迷思'+ch+'　'+m[0]+'</span><button class="mx" aria-label="關閉">×</button></div><p>'+m[1]+'</p><div class="ms">出處：補強課程模組手冊列出的六個迷思</div>';
+    pop.style.display="block";var r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,x=Math.min(Math.max(8,r.left+r.width/2-pw/2),innerWidth-pw-8),y=r.bottom+10;
+    if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-10);pop.style.left=x+"px";pop.style.top=y+"px";}
+  function hit(e){var t=e.target;return t&&t.closest?t.closest(".myk"):null;}
+  ["pointerdown","mousedown","touchstart"].forEach(function(ev){document.addEventListener(ev,function(e){if(hit(e)||(e.target.closest&&e.target.closest("#mythpop")))e.stopPropagation();},true);});
+  document.addEventListener("click",function(e){var k=hit(e);
+    if(k){e.preventDefault();e.stopPropagation();if(cur===k)hide();else show(k);return;}
+    if(e.target.closest&&e.target.closest("#mythpop")){e.stopPropagation();if(e.target.closest(".mx"))hide();return;}
+    if(cur)hide();},true);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur){hide();e.stopPropagation();}
+    else if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("myk")){e.preventDefault();show(e.target);}},true);
+  addEventListener("resize",hide);
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+  later();
+})();
+</script>
+<!--/MYTHPOP-->
+</body></html>
