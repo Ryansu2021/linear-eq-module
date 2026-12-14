@@ -2732,7 +2732,9 @@ if(document.fonts && document.fonts.addEventListener){ let ft=0; document.fonts.
   const COVERS=[
     {id:'orig',name:'原本（座標格）'},{id:'classic',name:'經典左右'},{id:'minimal',name:'極簡大字'},{id:'split',name:'對半色塊'},
     {id:'board',name:'黑板'},{id:'magazine',name:'雜誌封面'},{id:'timeline',name:'時間軸'},{id:'ink',name:'水墨直書'},
+    /*LKCV2*/{id:'photo',name:'經典翻頁'},{id:'theater',name:'放映室'},{id:'mosaic',name:'拼貼牆'},{id:'fan',name:'扇形牌陣'},{id:'lecture',name:'講堂講義'},
   ];
+  const CV_IMG=['photo','theater','mosaic','fan','lecture'];   /* 用得到書中圖片的版型 */
   const INNERS=[
     {id:'std',name:'標準（原本）'},{id:'card',name:'卡片'},{id:'band',name:'黑板標題條'},{id:'mag',name:'雜誌'},
     {id:'note',name:'筆記本'},{id:'frame',name:'框線'},{id:'mini',name:'極簡'},
@@ -2769,11 +2771,11 @@ if(document.fonts && document.fonts.addEventListener){ let ft=0; document.fonts.
   }
 
   /* ---- 設定 ---- */
-  const DEF={pal:null,palName:'',font:'serif',cover:'orig',inner:'std',deco:'none'};
+  const DEF={pal:null,palName:'',font:'serif',cover:'orig',inner:'std',deco:'none',hero:0};
   let L=Object.assign({},DEF,LOOK0||{}), USED=[];
   try{ const s=JSON.parse(localStorage.getItem(LK_KEY)||'null'); if(s){ L=Object.assign({},DEF,s.L||{}); USED=s.used||[]; } }catch(e){}
   const save=()=>{ try{ localStorage.setItem(LK_KEY,JSON.stringify({L,used:USED.slice(-40)})); }catch(e){} };
-  window.__LOOK=()=>({pal:L.pal,palName:L.palName,font:L.font,cover:L.cover,inner:L.inner,deco:L.deco});
+  window.__LOOK=()=>({pal:L.pal,palName:L.palName,font:L.font,cover:L.cover,inner:L.inner,deco:L.deco,hero:L.hero||0});
 
   /* ---- 內頁版式：同一組規則套到整本書（body）或單張預覽（.pg.lkp） ---- */
   const SKIN={
@@ -2881,6 +2883,75 @@ ${css}
 .cvx-ink .vt .sub{font-size:calc(min(5.8cqw,5cqh) * var(--cvs,1));letter-spacing:.1em}
 .cvx-ink .seal{position:absolute;right:7cqw;bottom:8cqh;width:min(11cqw,9cqh);height:min(11cqw,9cqh);border:min(.7cqw,.6cqh) solid var(--accent);color:var(--accent);border-radius:min(1.4cqw,1.2cqh);display:flex;align-items:center;justify-content:center;font-family:"LXGW WenKai TC","Kaiti TC",serif;font-weight:900;font-size:calc(min(6.4cqw,5.4cqh) * var(--cvs,1));transform:rotate(-4deg)}
 .cvx-ink .side{display:flex;flex-direction:column;gap:min(2cqw,1.8cqh);align-self:flex-end;max-width:46cqw}
+/* ---- 簡報牌庫的版型（12/13） ---- */
+.cvx .ph{position:relative;overflow:hidden;background:var(--paper2);border-radius:min(1cqw,.9cqh)}
+.cvx .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;background:#fff}
+.cvx .ph.empty{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--accent) 10%,var(--paper2)) 0 1.2cqw,var(--paper2) 1.2cqw 2.4cqw)}
+/* 經典翻頁 */
+.cvx-photo>.cvi{flex-direction:column;padding:7cqh 8cqw 5cqh;gap:min(2.4cqw,2cqh)}
+.cvx-photo .L{display:flex;flex-direction:column;gap:min(2.2cqw,1.8cqh)}
+.cvx-photo .R{flex:1;min-height:24cqh;position:relative}
+.cvx-photo .R .ph{position:absolute;height:64%;width:auto;max-width:62%;aspect-ratio:16/10;box-shadow:0 1.6cqh 3.2cqh rgba(0,0,0,.25);border:min(.6cqw,.5cqh) solid var(--paper)}
+.cvx-photo .R .a{left:6%;bottom:4%;transform:rotate(-4deg)}.cvx-photo .R .b{right:4%;top:2%;transform:rotate(5deg);opacity:.92;filter:saturate(.75)}
+.cvx-photo .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:1em}
+@container (min-aspect-ratio:1.2){.cvx-photo>.cvi{display:grid;grid-template-columns:54% 1fr;grid-template-rows:1fr auto;align-items:center;column-gap:3cqw}
+ .cvx-photo .R{height:100%;grid-row:1/3;grid-column:2}.cvx-photo .R .ph{width:84%;height:auto;max-width:none}.cvx-photo .R .a{left:2%;bottom:auto;top:30%}.cvx-photo .R .b{right:0;top:10%}.cvx-photo .foot{grid-column:1}}
+/* 放映室 */
+.cvx-theater .ph.bg{position:absolute;inset:40% 0 0 0;border-radius:0}
+.cvx-theater .ph.bg img{opacity:.6}
+.cvx-theater .shade{position:absolute;inset:0;background:linear-gradient(180deg,var(--paper) 42%,color-mix(in srgb,var(--paper) 80%,transparent) 62%,color-mix(in srgb,var(--paper) 30%,transparent) 80%),linear-gradient(0deg,var(--paper) 2%,transparent 34%)}
+.cvx-theater>.cvi{flex-direction:column;padding:6cqh 7cqw 4cqh;gap:min(2cqw,1.8cqh)}
+.cvx-theater .info{position:relative;display:flex;flex-direction:column;gap:min(1.8cqw,1.6cqh)}
+.cvx-theater .badge{display:flex;gap:.8em;align-items:center;font-weight:800;letter-spacing:.16em;color:var(--ink2);font-size:calc(min(3cqw,2.7cqh) * var(--cvs,1))}
+.cvx-theater .badge b{background:var(--accent);color:var(--on-accent,#fff);padding:.15em .6em;border-radius:.3em;letter-spacing:.04em}
+.cvx-theater .badge b *{color:inherit}
+.cvx-theater h1{text-shadow:0 .05em .3em color-mix(in srgb,var(--paper) 70%,transparent)}
+.cvx-theater .btns{display:flex;gap:.6em;align-items:center;font-size:calc(min(3.4cqw,3cqh) * var(--cvs,1));font-weight:900}
+.cvx-theater .btns span{padding:.35em 1.1em;border-radius:.3em;white-space:nowrap}
+.cvx-theater .play{background:var(--ink);color:var(--paper)}.cvx-theater .ghost{background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--ink);border:1px solid var(--line)}
+.cvx-theater .row{position:relative;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:min(1.4cqw,1.2cqh)}
+.cvx-theater .row .ph{aspect-ratio:16/9;box-shadow:0 .8cqh 2cqh rgba(0,0,0,.35)}.cvx-theater .row .ph:nth-child(n+4){display:none}
+.cvx-theater .when{position:relative}
+@container (min-aspect-ratio:1.2){.cvx-theater .ph.bg{inset:0 0 0 30%}
+ .cvx-theater .shade{background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 82%,transparent) 34%,transparent 74%),linear-gradient(0deg,var(--paper) 0%,transparent 40%)}
+ .cvx-theater .info{width:58%;margin-top:3cqh}.cvx-theater .row{grid-template-columns:repeat(5,1fr)}.cvx-theater .row .ph:nth-child(n+4){display:block}}
+/* 拼貼牆 */
+.cvx .wbox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cvx-mosaic .wall{position:absolute;inset:-4%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:min(1cqw,.8cqh);transform:rotate(-3deg) scale(1.08);opacity:.85}
+.cvx-mosaic .wall .ph:nth-child(n+13){display:none}
+.cvx-mosaic>.cvi{align-items:center;justify-content:center;padding:6cqh 6cqw}
+.cvx-mosaic .card{position:relative;width:86%;max-height:100%;background:var(--paper);border-radius:min(2.4cqw,2cqh);padding:min(5cqw,4cqh) min(6cqw,5cqh);display:flex;flex-direction:column;gap:min(2cqw,1.7cqh);box-shadow:0 2cqh 5cqh rgba(0,0,0,.35);border-top:min(1.4cqw,1.2cqh) solid var(--accent)}
+.cvx-mosaic .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:1em}
+@container (min-aspect-ratio:1.2){.cvx-mosaic .wall{grid-template-columns:repeat(5,1fr)}.cvx-mosaic .wall .ph:nth-child(n+13){display:block}.cvx-mosaic .card{width:60%}}
+/* 扇形牌陣 */
+.cvx-fan>.cvi{flex-direction:column;padding:6cqh 7cqw 38cqh}   /* 底部留給牌陣 */
+.cvx-fan .ftop{position:relative;z-index:1;display:flex;flex-direction:column;gap:min(1.6cqw,1.4cqh);flex:0 1 auto;min-height:0;overflow:hidden}   /* 超出就讓自動調字級縮小 */
+.cvx-fan .fan{position:absolute;left:50%;bottom:4cqh;width:0;height:0}
+.cvx-fan .fc{position:absolute;left:-21cqw;bottom:0;width:42cqw;aspect-ratio:16/10;transform-origin:50% 300%;transform:rotate(var(--r))}
+.cvx-fan .fc .ph{width:100%;height:100%;border:min(.6cqw,.5cqh) solid var(--paper);box-shadow:0 1cqh 2.4cqh rgba(0,0,0,.3)}
+@container (min-aspect-ratio:1.2){.cvx-fan>.cvi{padding-bottom:40cqh}.cvx-fan .fc{left:-13cqw;width:26cqw;transform-origin:50% 330%}.cvx-fan .ftop{width:72%}}
+/* 講堂講義 */
+.cvx-lecture>.cvi{flex-direction:column}
+.cvx-lecture .lhd{flex:none;height:min(9cqw,7.5cqh);display:flex;align-items:center;gap:1em;padding:0 6cqw;border-bottom:1px solid var(--line);font-size:calc(min(3.2cqw,2.8cqh) * var(--cvs,1))}
+.cvx-lecture .lhd .chip{background:color-mix(in srgb,var(--accent) 13%,var(--paper));color:var(--accent);font-weight:800;padding:.2em .7em;border-radius:.35em;white-space:nowrap}
+.cvx-lecture .lhd .hr{margin-left:auto;font-weight:700;color:var(--ink3);letter-spacing:.06em;white-space:nowrap}
+.cvx-lecture .lbd{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:min(3cqw,2.6cqh);padding:4cqh 6cqw}
+.cvx-lecture .L{display:flex;flex-direction:column;gap:min(2.2cqw,1.8cqh)}
+.cvx-lecture .ln{background:var(--accent);width:min(12cqw,10cqh)}
+.cvx-lecture .R{display:flex;justify-content:center}
+.cvx-lecture .card{width:80%;background:#fff;border:1px solid var(--line);border-radius:min(1.8cqw,1.5cqh);box-shadow:0 1.2cqh 2.6cqh rgba(28,33,48,.14);padding:min(1.6cqw,1.4cqh);transform:rotate(1.5deg)}
+.cvx-lecture .card .ph{aspect-ratio:16/9}
+.cvx-lecture .road{flex:none;margin:0 6cqw;padding:min(1.8cqw,1.5cqh) 0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(1.6cqw,1.4cqh) min(2.4cqw,2cqh);border-top:1px solid var(--line)}
+.cvx-lecture .road li{display:flex;align-items:center;gap:.5em;font-weight:700;color:var(--ink2);line-height:1.3;min-width:0;font-size:calc(min(2.9cqw,2.5cqh) * var(--cvs,1) * var(--tls,1))}
+.cvx-lecture .road li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cvx-lecture .road i{font-style:normal;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--chalk);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.9em}
+@container (min-aspect-ratio:1.2){.cvx-lecture .lbd{display:grid;grid-template-columns:57% 1fr;align-items:center}.cvx-lecture .card{width:100%}
+ .cvx-lecture .road{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none}}
+/* 主圖切換 */
+#lkm .lkhero{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#lkm .lkhero .hth{width:120px;aspect-ratio:16/10;border-radius:6px;border:1px solid var(--line);overflow:hidden;background:var(--paper2)}
+#lkm .lkhero .hth img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;background:#fff}
+#lkm .lkhero span{font-size:13px;color:var(--ink2);font-weight:700}
 /* 面板 */
 #lkm{position:fixed;inset:0;z-index:91;background:rgba(20,24,36,.45);display:flex;align-items:center;justify-content:center}
 #lkm .pan{background:var(--paper);color:var(--ink);width:min(1180px,96vw);max-height:90vh;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden;font-family:var(--f-body,sans-serif)}
@@ -2936,6 +3007,15 @@ ${css}
     try{ return ROUTE.o.filter(k=>!ROUTE.x.includes(k)).map(k=>UNITS.find(U=>U[5]===k)).filter(U=>U&&U[5]!=='附錄'&&U[5]!=='庫'&&U[5]!=='序'); }catch(e){ return []; }
   }
   const facts=()=>{ try{ return (META.facts||[]).slice(0,3); }catch(e){ return []; } };
+  /* 書中圖片（內嵌大圖或公開版拆出的 a/ 檔）：當主圖、縮圖用 */
+  let IMGS=null, IMGK='';
+  function bookImgs(){ const key=PAGES.length+'|'+(PAGES[PAGES.length-1]||{}).id; if(IMGS&&IMGK===key) return IMGS; const out=[], seen=new Set();
+    PAGES.forEach(p=>{ if(!p||p.k==='coverL'||p.k==='coverR'||p.k==='back') return; let h=''; try{ h=_pi0(p)||''; }catch(e){ return; }
+      const re=/<img[^>]+src="([^"]+)"/g; let m; while((m=re.exec(h))){ const s=m[1];
+        if(!(/^data:image\/(png|jpe?g|webp);base64,/.test(s)&&s.length>20000)&&!/^a\/[0-9a-f]+\.(png|jpe?g|webp)$/.test(s)) continue;
+        const k=s.length>200?s.slice(-120)+s.length:s; if(seen.has(k)) continue; seen.add(k); out.push(s); } });
+    IMGS=out; IMGK=key; return out; }
+  window.__lookImgs=()=>bookImgs().length;
   function coverHTML(id,deco,p0){
     const P=parts(p0), W=`<div class="who">${esc(P.name)}<small>${P.role}</small></div>`, N=`<div class="when">${P.when}</div>`;
     const H=`<h1>${esc(P.title)}</h1>`, S=P.sub?`<div class="sub">${esc(P.sub)}</div>`:'', K=`<div class="kk">${P.kk}</div>`;
@@ -2948,15 +3028,24 @@ ${css}
     else if(id==='magazine') h=`<div class="mast"><span>${esc((CFG.地點||'').replace(/臺南市立|市立/,'')||'研習')}</span><span>${esc(CFG.日期||'')}</span></div>${H}<div class="cols"><div>${S}<div style="height:1.4cqh"></div>${FX}</div><ol>${us.slice(0,8).map(U=>`<li><b>${esc(U[0])}</b><span>${esc(U[1])}</span></li>`).join('')}</ol></div><div class="foot">${W}<div class="kk">${P.kk}</div></div>`;
     else if(id==='timeline') h=`${K}${H}${S}<div class="tl">${us.slice(0,7).map(U=>`<div class="st">${esc(U[1])}<small>${esc(U[0])}</small></div>`).join('')}</div><div class="foot">${W}${N}</div>`;
     else if(id==='ink') h=`<div class="vt">${H}${S}</div><div class="side">${K}${W}${N}</div><div class="seal">${esc((P.name||'研').trim().charAt(0))}</div>`;
+    else if(CV_IMG.includes(id)){ const IM=bookImgs(), n=IM.length, h0=((L.hero||0)%Math.max(n,1)+Math.max(n,1))%Math.max(n,1);
+      const pic=(k,c='')=>n?`<div class="ph ${c}"><img src="${IM[(h0+k)%n]}" alt=""></div>`:`<div class="ph ${c} empty"></div>`;
+      const tl=document.createElement('div'); tl.innerHTML=P.kk; const kt=tl.textContent.trim();
+      if(id==='photo') h=`<div class="L">${K}${H}${S}<div class="ln"></div></div><div class="R">${pic(1,'b')}${pic(0,'a')}</div><div class="foot">${W}${N}</div>`;
+      else if(id==='theater') h=`${pic(0,'bg')}<div class="shade"></div><div class="info"><div class="badge"><b>精選</b><span>${PAGES.length} 頁</span></div>${H}${S}<div class="btns"><span class="play">▶ 開始</span><span class="ghost">${esc(P.name)}</span></div>${N}</div><div class="row">${[1,2,3,4,5].map(k=>pic(k)).join('')}</div>`;
+      else if(id==='mosaic') h=`<div class="wbox"><div class="wall">${Array.from({length:15},(_,k)=>pic(k)).join('')}</div></div><div class="card">${K}${H}${S}<div class="ln"></div><div class="foot">${W}${N}</div></div>`;
+      else if(id==='fan'){ const m=Math.min(7,Math.max(n,1)); h=`<div class="ftop">${K}${H}${S}<div class="foot" style="display:flex;gap:1.2em;align-items:flex-end">${W}${N}</div></div><div class="wbox"><div class="fan">${Array.from({length:m},(_,k)=>`<div class="fc" style="--r:${((k-(m-1)/2)*9).toFixed(1)}deg">${pic(k)}</div>`).join('')}</div></div>`; }
+      else if(id==='lecture') h=`<div class="lhd"><span class="chip">${esc(kt.split(/[・｜]/)[0]||'講義')}</span><span class="hr">${esc(CFG.日期||'')}</span></div><div class="lbd"><div class="L">${H}${S}<div class="ln"></div>${W}</div><div class="R"><div class="card">${pic(0)}</div></div></div>${us.length?`<ol class="road">${us.slice(0,6).map((U,k)=>`<li><i>${k+1}</i><span>${esc(U[1])}</span></li>`).join('')}</ol>`:''}`;
+    }
     return `<div class="cvx cvx-${id} lkdeco deco-${deco||'none'}"><div class="cvi">${h}</div></div>`;
   }
   /* 封面自動調字級：先放大，超出版面才縮小（直式、跨頁、16:9 都一樣滿） */
   function fitCover(el){ const c=el.querySelector('.cvx>.cvi'); if(!c) return; const box=c.parentNode;
-    const over=()=>c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1||[...c.querySelectorAll('.blk,.oth,.cols,.foot,.txt,.side')].some(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1)
+    const over=()=>c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1||[...c.querySelectorAll('.blk,.oth,.cols,.foot,.txt,.side,.info,.card,.ftop,.lbd,.L')].some(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1)
       ||(()=>{ const h=c.querySelector('.vt h1'); if(!h) return false; const fs=parseFloat(getComputedStyle(h).fontSize); return h.getBoundingClientRect().width>fs*1.9; })();
     box.style.setProperty('--tls',1);
     for(const k of [1.3,1.2,1.1,1,.92,.85,.78,.7,.62]){ box.style.setProperty('--cvs',k); if(!over()) break; }
-    if(c.querySelector('.tl')){ const o2=()=>[...c.querySelectorAll('.tl,.st')].some(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1);   /* 時間軸的單元名稱另外縮，不拖累書名 */
+    if(c.querySelector('.tl,.road')){ const o2=()=>[...c.querySelectorAll('.tl,.st,.road li span')].some(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1);   /* 時間軸的單元名稱另外縮，不拖累書名 */
       for(const k of [1,.9,.8,.72,.64,.56,.5]){ box.style.setProperty('--tls',k); if(!o2()) break; } } }
   if(typeof fitPage==='function'){ const _fp=fitPage; fitPage=function(el){ _fp(el); try{ fitCover(el); }catch(e){} }; }
   const _pi0=pageInner;
@@ -2975,7 +3064,7 @@ ${css}
     if(TEACH){ try{ if(typeof navSend==='function') navSend(true); }catch(e){} } }   /* 連著研習互動頁時，分享版跟著換 */
   /* 分享版、課後版：收到講師的版面（跟隨同步）就照著換 */
   window.__lookRemote=lk=>{ if(TEACH||!lk||typeof lk!=='object') return; const n=Object.assign({},DEF,lk);
-    if(JSON.stringify(n)===JSON.stringify(Object.assign({},DEF,{pal:L.pal,palName:L.palName,font:L.font,cover:L.cover,inner:L.inner,deco:L.deco}))) return;
+    if(JSON.stringify(n)===JSON.stringify(Object.assign({},DEF,{pal:L.pal,palName:L.palName,font:L.font,cover:L.cover,inner:L.inner,deco:L.deco,hero:L.hero||0}))) return;
     L=n; save(); apply(true); };
   function dice(){
     const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -3006,6 +3095,9 @@ ${css}
       <div class="grid">${COVERS.map(c=>`<button class="opt${c.id===L.cover?' on':''}" data-cover="${c.id}"><div class="mini" data-mc="${c.id}"></div>${c.name}</button>`).join('')}</div>
       <h5>　封面裝飾<small>也套用在封底</small></h5>
       <div class="row">${DECOS.map(d=>`<button class="fnt${d.id===L.deco?' on':''}" data-deco="${d.id}" style="font-size:14px">${d.name}</button>`).join('')}</div>
+      <h5>　主圖<small>經典翻頁、放映室、拼貼牆、扇形牌陣、講堂講義會用書裡的圖片</small></h5>
+      <div class="lkhero">${(()=>{ const IM=bookImgs(), n=IM.length; if(!n) return '<span>這本書沒有可用的圖片</span>'; const i=(((L.hero||0)%n)+n)%n;
+        return `<button class="fnt" data-lk="hp" style="font-size:14px">‹ 上一張</button><button class="fnt" data-lk="hn" style="font-size:14px">下一張 ›</button><div class="hth"><img src="${IM[i]}" alt=""></div><span>用第 ${i+1} 張圖（共 ${n} 張）</span>`; })()}</div>
       <h5>4　內頁版式<small>只換外觀（頁首、標題、底紋、外框），不換內容和排版順序；講師版、分享版頁碼都一樣</small></h5>
       <div class="grid">${INNERS.map(c=>`<button class="opt${c.id===L.inner?' on':''}" data-inner="${c.id}"><div class="mini" data-mi="${c.id}"></div>${c.name}</button>`).join('')}</div>`;
     const P0=PAGES.find(x=>x&&x.k==='coverL'), S0=sample();
@@ -3031,6 +3123,7 @@ ${css}
         if(d.font) return set({font:d.font});
         if(d.cover) return set({cover:d.cover});
         if(d.deco) return set({deco:d.deco});
+        if(d.lk==='hp'||d.lk==='hn'){ const n=Math.max(bookImgs().length,1); return set({hero:(((L.hero||0)+(d.lk==='hn'?1:-1))%n+n)%n}); }
         if(d.inner) return set({inner:d.inner});
       });
     }
