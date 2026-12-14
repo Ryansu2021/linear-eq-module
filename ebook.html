@@ -833,7 +833,7 @@ const GAPS = [
  ['文字情境沒有回收到聯立','情境沒有回收','兩條攻擊路線，在哪裡會合？',
   {r:[-1,4,-2,5],lines:[[1,-1,1,'#2459b8'],[2,1,5,'#b4532f']],pts:[[2,1,'f','會合點']]},'PUBG 只用在單一直線，聯立時沒有再出現。'],
  ['幾個小地方：錯字、定義的回應','幾個小地方',null,null,
-  `<ul class="lul"><li>前測「${EQ('x −+ 5y = b')}」→ ${EQ('x + 5y = b')}</li><li>第 141 頁「${EQ('3x + 2y = 1')}」→ ${EQ('3 + 2y = 1')}</li><li>${EQ('0x + y = 3')} 算不算二元一次方程式？</li></ul>`]];
+  `<ul class="lul"><li><b>前測印錯符號</b>（手冊第 145 頁，前測第 2 大題第 (2) 題）：題目印成「${EQ('x −+ 5y = b')}」，x 後面減號和加號連在一起，學生看不出是 ${EQ('x − 5y')} 還是 ${EQ('x + 5y')}。依題意應為 ${EQ('x + 5y = b')}（通過原點，求 b）。網頁前測已改正。</li><li><b>代入步驟寫錯</b>（第 141 頁，範例）：把 ${EQ('x = 3')} 代入 ${EQ('x + 2y = 1')}，手冊寫「得 ${EQ('3x + 2y = 1')}」。x 已經換成 3，應為 ${EQ('3 + 2y = 1')}，才算得出 ${EQ('y = −1')}。</li><li><b>定義沒有回應</b>（第 136 頁，主題Ⅳ）：把 ${EQ('y = 3')} 寫成 ${EQ('0x + y = 3')} 來畫圖，但課本定義二元一次方程式 ${EQ('ax + by = c')} 時，a、b 都不為 0。學生可能會問「${EQ('0x + y = 3')} 還算二元一次方程式嗎？」手冊沒有說明。建議講清楚：這是為了在坐標平面上畫圖，把 ${EQ('y = 3')} 看成「x 是任何數、y 都是 3」的數對 ${PT('x',3)}。</li></ul>`]];
 const GAPNAV = ()=>RAW(`<div class="lgap"><ol class="lgl">${GAPS.map((g,i)=>`<li><button type="button" data-lgap="${i}" class="${i?'':'on'}"><i>${i+1}</i>${g[0]}</button></li>`).join('')}</ol>
  <div class="lgd">${GAPS.map((g,i)=>`<div class="lgdi${i?'':' on'}" data-lgap="${i}"><h4>缺口 ${i+1}・${g[1]}</h4>${g[2]?`<p class="lq">${g[2]}</p>`:''}${g[3]?gsvg(g[3]):''}<p class="lsm">${g[4]}</p></div>`).join('')}</div></div>`);
 const pg三 = u=>[
@@ -1288,7 +1288,7 @@ function blk(b){
     case 'raw': return b.html;
     case 'img': return img(b);
     case 'figp': return `<div class="figp"><div style="display:flex;gap:.8em;justify-content:center;align-items:stretch;min-height:0;min-width:0;flex:1 1 auto;height:100%">${b.ks.map((k,i)=>`<div class="shot" data-z="${k}" data-c="${esc(b.caps[i]||'')}" style="min-height:0;min-width:0;height:100%;flex:1 1 0"><img src="${IMG[k]||''}" alt="${esc(b.caps[i]||'')}" style="max-height:100%;max-width:100%"></div>`).join('')}</div>${b.cap?`<div class="cap">${b.cap}</div>`:''}</div>`;
-    case 'imgs': return `<div style="display:flex;gap:.8em;justify-content:center;align-items:flex-start">${b.ks.map((k,i)=>img({k,cap:b.caps[i],h:b.h})).join('')}</div>`;
+    case 'imgs': return `<div class="imgrow" style="display:flex;gap:.8em;justify-content:center;align-items:flex-start">${b.ks.map((k,i)=>img({k,cap:b.caps[i],h:b.h})).join('')}</div>`;
     case 'optbars': return optbars(b.n);
     case 'mix': return mix();
     case 'decomp': return decomp();
@@ -2380,7 +2380,7 @@ document.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closes
   d.addEventListener('click',ev=>{ if(ev.target===d||ev.target.closest('[data-gpx]')){ d.remove(); g.textContent='✏️ 寫下猜測'+(memoGet(id)?'（已寫）':''); } }); },true);
 /* 投影／滿版（寬頁）改成簡報版型：視覺內容放左欄，標題與說明放右欄 */
 const SL_HEAD='.op-no,.op-name,.op-meta,.op-sub,.rule,.h3row,.echo';
-const SL_VIS='.xv,.shot,.tbl,.stats,.bars,.legend,.cols,.qbox,.big-quote,.cards,.msg,.flow,.hidcard,.hidl,.memo,.svgwrap,.nums';
+const SL_VIS='.xv,.shot,.imgrow:has(.shot[data-z^="pdf_p"]),.tbl,.stats,.bars,.legend,.cols,.qbox,.big-quote,.cards,.msg,.flow,.hidcard,.hidl,.memo,.svgwrap,.nums';
 function slideify(el){
   if(!el.classList.contains('wide')) return;
   const b=el.querySelector('.body'); if(!b||b.dataset.sl) return; b.dataset.sl=1;
