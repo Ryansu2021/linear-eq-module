@@ -1449,7 +1449,7 @@ function pageInner(p){
     case 'coverL': return `<div class="cov0">${coverArt()}
         <div class="cov0-in"><div class="k">補強課程模組・七年級 A-7-6${ED()}<br>教材分析與互動課程網頁</div>
         <h1>${esc(CFG.主標)}<span>${esc(CFG.副標)}</span></h1><div class="chalkline"></div>
-        <div class="cov0-ft"><div class="who"><span class="lb">講師：</span>${esc(CFG.講師)}<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心　專任研究教師<br><span class="coau" style="display:block;margin-top:.5em;color:var(--ink,#1F2937);white-space:normal">共同作者<span style="display:block;white-space:normal">林柏寬（臺南市永康國中・央團國中數學輔導員）</span><span style="display:block;white-space:normal">張廷吉（臺中市溪南國中・臺中市國中數學輔導員）</span></span></small></div><div class="when">${esc(CFG.日期)}<br>${esc(CFG.地點)}</div></div></div></div>`;
+        <div class="cov0-ft"><div class="who"><span class="lb">講師：</span>${esc(CFG.講師)}<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心　專任研究教師<br><span class="coau" style="display:block;margin-top:.5em;color:var(--ink,#1F2937);white-space:normal">共同分享者<span style="display:block;white-space:normal">林柏寬（臺南市永康國中・央團國中數學輔導員）</span><span style="display:block;white-space:normal">張廷吉（臺中市溪南國中・臺中市國中數學輔導員）</span></span></small></div><div class="when">${esc(CFG.日期)}<br>${esc(CFG.地點)}</div></div></div></div>`;
     case 'coverR': body = `<div class="h3row"><div class="h3">今天的流程</div></div>${flowmap()}<div class="why"><b>一條線：原始手冊 → 處理得好的地方 → 還沒處理到的缺口 → 新的課程網頁。</b></div><div class="note">怎麼看這本書：往右翻頁　🤔 學生困惑　💡 看揭曉　點站名或頁碼可跳過去</div>`; break;
     case 'pack': { const P=packPage(); body=`<div class="h3row"><div class="h3">${P.title}</div></div>${P.items.map(blk).join('')}${tnote(p)}`; } break;
     case 'xcard': body = xcardHTML(p.x); break;

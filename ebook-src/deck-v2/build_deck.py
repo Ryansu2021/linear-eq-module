@@ -137,9 +137,9 @@ src = src[:a] + """    case 'colophon': body = `<div class="h3">關於這本書<
         <div class="note"><b>作者</b>：蘇恭弘（臺南市忠孝國中 數學教師・臺南市新課綱創思教學研發中心 專任研究教師）、林柏寬（臺南市永康國中・央團國中數學輔導員）、張廷吉（臺中市溪南國中・臺中市國中數學輔導員）。AI 協助整理排版。</div>
         <div class="note">母版 ${esc(CFG._母版版本||'')}・場次 ${esc(CFG.場次代號||'')}</div>`; break;
 """ + src[b:]
-# ---- 封面：加入共同作者 ----
+# ---- 封面：加入共同分享者 ----
 src = rep(src, '<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心\u3000專任研究教師</small>',
-          '<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心\u3000專任研究教師<br><span class="coau" style="display:block;margin-top:.5em;color:var(--ink,#1F2937);white-space:normal">共同作者<span style="display:block;white-space:normal">林柏寬（臺南市永康國中・央團國中數學輔導員）</span><span style="display:block;white-space:normal">張廷吉（臺中市溪南國中・臺中市國中數學輔導員）</span></span></small>')
+          '<small>臺南市忠孝國中 數學教師<br>臺南市新課綱創思教學研發中心\u3000專任研究教師<br><span class="coau" style="display:block;margin-top:.5em;color:var(--ink,#1F2937);white-space:normal">共同分享者<span style="display:block;white-space:normal">林柏寬（臺南市永康國中・央團國中數學輔導員）</span><span style="display:block;white-space:normal">張廷吉（臺中市溪南國中・臺中市國中數學輔導員）</span></span></small>')
 src = rep(src, '<div class="backc"><div class="t">試題變了，<br>教學跟著調整；</div><p>看見學生卡在哪，<br>就知道下一步怎麼教。</p>',
           '<div class="backc"><div class="t">先看到，<br>再命名；</div><p>交點就是解，<br>讓學生自己看見。</p>')
 
