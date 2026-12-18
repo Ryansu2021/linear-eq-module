@@ -80,8 +80,8 @@ src = src[:i] + content + '\n' + src[j:]
 
 # ---- CFG ----
 cfg = {"場次代號": "1151219_補強模組分析", "學員網址": STU, "課後網址": "",
-       "研習名稱": "二元一次聯立方程式的幾何意義：補強課程模組分析與互動網頁",
-       "主標": "二元一次", "副標": "聯立方程式的幾何意義", "簡稱": "補強模組分析",
+       "研習名稱": "「AI」上幾何「視」界：二元一次聯立方程式的視覺化教學新解方",
+       "主標": "「AI」上幾何「視」界", "副標": "二元一次聯立方程式的\n視覺化教學新解方", "簡稱": "補強模組分析",
        "對象": "國中數學教師", "日期": "115 年 12 月 19 日", "地點": "補強課程模組・七年級 A-7-6",
        "講師": "蘇恭弘・數學王子", "主辦": "臺南市新課綱創思與教學研發中心",
        "互動網址": None, "講師密碼": None, "_母版版本": None}
@@ -91,7 +91,7 @@ for k in ('互動網址', '講師密碼', '_母版版本'): cfg[k] = old.get(k, 
 src = src[:m.start(1)] + json.dumps(cfg, ensure_ascii=False) + src[m.end(1):]
 
 # ---- 標題、品牌 ----
-src = resub(src, r'<title>[^<]*</title>', '<title>二元一次聯立方程式的幾何意義：補強課程模組分析（講師版）</title>')
+src = resub(src, r'<title>[^<]*</title>', '<title>「AI」上幾何「視」界：二元一次聯立方程式的視覺化教學新解方（講師版）</title>')
 src = rep(src, '<div class="brand">會考分析研習<b>講師版</b></div>', '<div class="brand">補強模組分析<b>講師版</b></div>')
 
 # ---- 路線相關 ----
@@ -195,5 +195,9 @@ src = rep(src, '<div class="lg"><span>👥 鄰座交換</span><span>✍ 動手�
 art = open(OUT + 'cover_art.svg').read()
 src = resub(src, r'function coverArt\(\)\{ return `<svg class="cov0-art".*?</svg>`; \}',
   'function coverArt(){ return `<svg class="cov0-art" viewBox="0 290 600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + art + '</svg>`; }')
+# ---- 封面新題目：主標一行、副標兩行 ----
+_c = '.cov0 h1 span{display:block;font-size:.62em;color:var(--accent);margin-top:.12em}'
+if _c in src and 'html body .cov0 h1{font-size:2.95em' not in src:
+    src = src.replace(_c, _c + '\nhtml body .cov0 h1{font-size:2.95em;white-space:nowrap}html body .cov0 h1 span{white-space:pre-line;font-size:.88em;line-height:1.18;margin-top:.25em}', 1)
 open(OUT + '講師版.html', 'w', encoding='utf8').write(src)
 print('size', len(src) // 1024, 'KB')
