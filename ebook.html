@@ -2488,7 +2488,7 @@ function layout(){
   single = viewMode==='single' || (viewMode==='auto' && narrow);
   let ph=availH, pw;
   if(single){
-    if(fillMode || availW/availH >= 1.15){ pw=availW; if(!fillMode) pw=Math.min(availW, ph*1.9); }   // 橫式寬頁
+    if(fillMode || availW/availH >= 1.15){ pw=availW; if(!fillMode){ pw=Math.min(availW, ph*1.9); window.__nfAsp=pw/ph; } else if(availW/availH >= 1.4){ const A=Math.max(1.4,Math.min(1.9,window.__nfAsp||1.9)); ph=Math.min(ph, pw/A); } }   /* 12/19 滿版沿用一般模式的長寬比，斷行一致 */   // 橫式寬頁
     else { pw=Math.min(availW, ph*0.82); ph=Math.min(ph, pw/0.62); }
   } else {
     pw = fillMode ? availW/2 : Math.min(availW/2, ph*0.92);
