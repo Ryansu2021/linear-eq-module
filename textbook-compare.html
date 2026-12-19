@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二元一次聯立方程式的幾何意義：課本與補強模組對照（以康軒版為例）</title>
+<meta name="claude:search" content="國中數學七年級「二元一次聯立方程式的幾何意義」教材對照圖表，比較康軒 1 下 2-2 課本與國中數學補強課程模組教學資源手冊。以概念對應表、教學順序條、迷思概念矩陣與坐標圖呈現兩份教材的對應、差異與缺口。也可稱為教材比較、教材分析、課程對照表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fc,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#12172b,#e9edf8);--mute:light-dark(#5a6383,#9aa6c8);--line:light-dark(#dde3f0,#243466);--band:#0b1f4b;--tb:light-dark(#1d5bd8,#6f9dff);--md:light-dark(#d10f58,#ff5d97);--both:light-dark(#0b7a5a,#3fd3a4);--tbs:light-dark(#e7eefc,#16285a);--mds:light-dark(#fde8f0,#3a1430);--bs:light-dark(#e3f5ee,#0f3a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:900;margin-bottom:8px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.tb{color:var(--tb)}.md{color:var(--md)}.bo{color:var(--both)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:36px 0 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+header h1{font-size:clamp(30px,4.4vw,48px);font-weight:900;line-height:1.08}
+header p{color:#c9d3ee;margin:14px 0 0;max-width:60ch}
+.src{display:grid;gap:10px;margin-top:22px}
+.src div{border-left:4px solid;padding:6px 12px;background:rgba(255,255,255,.06);font-size:14px;color:#dfe6fa}
+.src b{display:block;color:#fff;font-size:15px}
+.fig{background:#fff;border-radius:14px;padding:14px}
+.fig svg{display:block;width:100%;height:auto}
+.fig p{margin:8px 2px 0;font-size:13px;color:#4a5272}
+</style>
+<header>
+<div class="wrap hero">
+<div>
+<h1>同一個交點 (2, 1)，兩條不同的路：課本「讀圖說結論」，模組「看見解靠近再驗證」</h1>
+<p>兩份教材都以 A-7-6「二元一次聯立方程式的幾何意義」為核心，也都恰好用交於 (2, 1) 的兩直線說明「交點坐標＝聯立方程式的解」。差別在於：課本 21 頁走完整進度並延伸到非整數交點、面積與逆向推理；模組 6 節課把力氣放在每一個迷思的具體操作與「先觀察、後驗證」。</p>
+<div class="src">
+<div style="border-color:#6f9dff"><b>康軒 114 學年 1 下 2-2　二元一次方程式的圖形</b>課本 P.67–87（主題 1 圖形、主題 2 畫法、聯立方程式的幾何意義、例 1–10、重點整理、自我評量、扉選素養、一題多解）</div>
+<div style="border-color:#ff5d97"><b>補強課程模組 國中數學七年級　二元一次聯立方程式的幾何意義</b>手冊 P.117–141（設計理念 6 類迷思、主題 Ⅰ–Ⅵ 共 6 節、學習單 1–3、牌卡、圍棋）</div>
+</div>
+</div>
+<figure class="fig" style="margin:0">
+<svg viewBox="0 0 360 360" role="img" aria-label="課本兩直線 x+3y=5、2x−y=3 與模組兩直線 x−y=1、2x+y=5 都交於 (2,1)">
+<defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#e1e6f2" stroke-width="1"/></pattern></defs>
+<rect width="360" height="360" fill="url(#g)"/>
+<line x1="0" y1="240" x2="360" y2="240" stroke="#27304f" stroke-width="1.4"/>
+<line x1="90" y1="0" x2="90" y2="360" stroke="#27304f" stroke-width="1.4"/>
+<text x="350" y="234" font-size="13" fill="#27304f" font-style="italic">x</text>
+<text x="96" y="14" font-size="13" fill="#27304f" font-style="italic">y</text>
+<text x="78" y="254" font-size="11" fill="#27304f">O</text>
+<line x1="0" y1="160" x2="330" y2="270" stroke="#1d5bd8" stroke-width="3"/>
+<line x1="75" y1="360" x2="255" y2="0" stroke="#1d5bd8" stroke-width="3"/>
+<line x1="0" y1="360" x2="360" y2="0" stroke="#d10f58" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="45" y1="0" x2="225" y2="360" stroke="#d10f58" stroke-width="3" stroke-dasharray="8 6"/>
+<g font-size="12" font-weight="700">
+<text x="196" y="300" fill="#1d5bd8">課本 L₁：x+3y=5</text>
+<text x="256" y="30" fill="#1d5bd8">課本 L₂：2x−y=3</text>
+<text x="272" y="92" fill="#d10f58">模組 x−y=1</text>
+<text x="4" y="112" fill="#d10f58">模組 2x+y=5</text>
+</g>
+<circle cx="150" cy="210" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="3"/>
+<text x="160" y="226" font-size="15" font-weight="900" fill="#0b1f4b">(2, 1)</text>
+</svg>
+<p><span style="color:#1d5bd8;font-weight:700">實線</span>＝課本 P.79 圖 6；<span style="color:#d10f58;font-weight:700">虛線</span>＝模組主題 Ⅴ–Ⅵ 的例子。四條線同交於 (2, 1)。</p>
+</figure>
+</div>
+</header>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.map{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);gap:0;align-items:stretch}
+.row>div{padding:14px 16px;background:var(--panel);border:1px solid var(--line)}
+.row .c{background:var(--band);color:#fff;border-color:var(--band);display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:15px;line-height:1.35}
+.row .c small{display:block;font-weight:400;font-size:12px;color:#b9c5e6;margin-top:4px}
+.row .l{border-radius:12px 0 0 12px;border-left:5px solid var(--tb)}
+.row .r{border-radius:0 12px 12px 0;border-right:5px solid var(--md)}
+.row .l b,.row .r b{display:block;font-size:13px;margin-bottom:4px}
+.row .l b{color:var(--tb)}.row .r b{color:var(--md)}
+.row p{margin:0;font-size:14.5px}
+.row .none{color:var(--mute);font-style:italic}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:6px}
+.t-both{background:var(--bs);color:var(--both)}.t-tb{background:var(--tbs);color:var(--tb)}.t-md{background:var(--mds);color:var(--md)}
+.diff{grid-column:1/-1;font-size:13.5px;color:var(--mute);padding:6px 4px 0!important;background:none!important;border:0!important}
+.diff b{color:var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);font-weight:900;font-size:15px;margin-bottom:4px}
+.head div:first-child{color:var(--tb)}.head div:last-child{color:var(--md);text-align:right}.head div:nth-child(2){text-align:center;color:var(--mute)}
+@media(max-width:760px){.row,.head{grid-template-columns:minmax(0,1fr)}.head div{text-align:left!important}.head div:nth-child(2){display:none}.row .c{border-radius:12px 12px 0 0;text-align:left}.row .l{border-radius:0;border-left:5px solid var(--tb)}.row .r{border-radius:0 0 12px 12px;border-right:1px solid var(--line);border-left:5px solid var(--md)}}
+</style>
+<section>
+<div class="wrap">
+<h2>概念逐項對應：12 個概念節點</h2>
+<p class="lead">中間深色欄是概念；左邊是課本出現的位置與做法，右邊是補強模組的對應主題。標籤說明這一列的對應關係，下方灰字是教學上的關鍵差異。</p>
+<div class="legend">
+<span><i style="background:var(--both)"></i>兩者皆有（作法不同）</span>
+<span><i style="background:var(--tb)"></i>課本獨有／課本較深</span>
+<span><i style="background:var(--md)"></i>模組獨有／模組較深</span>
+</div>
+<div class="head"><div>康軒課本 2-2（頁碼）</div><div>概念</div><div>補強模組（節次）</div></div>
+<div class="map" id="map"></div>
+</div>
+</section>
+
+<style>
+.seq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.seq{grid-template-columns:minmax(0,1fr)}}
+.seq h3{font-size:18px;margin-bottom:12px}
+.bar{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
+.step .n{font-size:12.5px;color:var(--mute);text-align:right}
+.step .b{border-radius:8px;padding:8px 12px;font-size:14px;color:#fff;font-weight:500}
+.tbb .b{background:var(--tb)}.mdb .b{background:var(--md)}
+.step .b.k{outline:3px solid var(--both);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section style="background:var(--panel);border-block:1px solid var(--line)">
+<div class="wrap">
+<h2>教學順序對照：課本以頁推進，模組以節推進</h2>
+<p class="lead">條的長度約略代表篇幅（課本以頁、模組以節）。綠框標出「交點＝聯立解」這個核心概念出現的位置：課本在倒數第三段才出場，模組用整整兩節課鋪陳。</p>
+<div class="seq">
+<div><h3 class="tb">康軒課本（P.67–87，共 21 頁）</h3><div class="bar tbb" id="tbseq"></div></div>
+<div><h3 class="md">補強模組（6 節課）</h3><div class="bar mdb" id="mdseq"></div></div>
+</div>
+<p class="note">模組明確只處理 A-7-6「相交且只有一個交點」的情況，並在學習重點中註明不處理 a-IV-4 的消去法求解與應用題；課本則在同一小節把聯立解法、作圖與應用整合起來。</p>
+</div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14.5px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--band);color:#fff;font-weight:700}
+td:first-child{font-weight:700;width:26%}
+.lv{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-bottom:4px}
+.lv3{background:var(--bs);color:var(--both)}.lv2{background:var(--tbs);color:var(--tb)}.lv1{background:var(--mds);color:var(--md)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section>
+<div class="wrap">
+<h2>模組列出的 6 類迷思，課本在哪裡處理？</h2>
+<p class="lead">以模組「設計理念」整理的文獻迷思為列，對照課本中能偵測或處理該迷思的段落。處理程度：<span class="lv lv3">明確處理</span> <span class="lv lv2">部分處理</span> <span class="lv lv1">未直接處理</span></p>
+<table class="stack"><thead><tr><th>模組迷思（P.117–118）</th><th>課本對應段落</th><th>模組對應活動</th></tr></thead><tbody id="mis"></tbody></table>
+</div>
+</section>
+
+<style>
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.take div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.take h3{font-size:17px;margin-bottom:8px}
+.take p{margin:0;font-size:14.5px}
+</style>
+<section style="padding-top:0">
+<div class="wrap">
+<h2>搭配使用建議</h2>
+<div class="take">
+<div><h3 class="bo">模組補課本的「為什麼是直線」</h3><p>課本 P.68–71 用描七組解＋透明片疊合歸納直線；可在這裡插入模組主題 Ⅰ–Ⅱ 的牌卡＋圍棋，特別是把「非解」換成白子，讓學生看到非解不在線上。</p></div>
+<div><h3 class="bo">用模組主題 Ⅲ 取代課本 P.72 的直接告知</h3><p>課本直接說「通過相異兩點的直線只有一條」；模組的「最多能拿掉幾顆棋子」能同時對付迷思（三）「直線上只有兩點」。</p></div>
+<div><h3 class="bo">P.79 前先做模組主題 Ⅴ 的解表逼近</h3><p>課本讀圖得 P(2, 1)；模組讓學生列兩張解表，看 x、y 往 (2, 1) 靠近，再用加減消去驗證（主題 Ⅵ），是課本例 9「交點 (2, 8/3) 讀不出來」的最佳前導。</p></div>
+<div><h3 class="tb">模組學生回到課本要補的</h3><p>非格點交點（例 9）、交點＋截距求面積（例 10、自評 5）、由聯立解反推交點（自評 5、挑錯題小美）、圖解比大小（一題多解）。這些是模組刻意不處理、會考常見的部分。</p></div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const rows=[
+["解 ↔ 數對 ↔ 坐標點","P.67 主題 1 導言：x−2y=1 的解寫成 (1,0)、(3,1)；圖解筆記「方程式的解 → 坐標平面上的點」。","主題 Ⅰ（第 1–2 節）：x+2y=6 題目卡＋12 張答案卡翻牌判斷是否為解，再把 (x, y) 擺成圍棋棋子。","both","課本以文字與圖解筆記說明對應；<b>模組讓學生親手擺棋</b>，把「解」變成看得見、摸得到的位置。"],
+["二元一次方程式的圖形是直線","例 1（P.68）x−y=0 描七組解（含 ½ 等分數解）；問題探索（P.69）以附件 1 透明片疊合驗證；例 2（P.70）2x−y=1；隨堂 y=−2x+1；P.71 結論。","主題 Ⅱ：觀察黑子排成一直線；教師提問「為什麼不是其他連線？」；將非解改用白子；延伸點 (−8, 7) 也是解。","both","課本「描點 → 歸納 → 透明片檢驗」；<b>模組強調解與非解的對比</b>，並以延伸點處理「棋盤外仍有解」、分數點。"],
+["在直線上 ⇔ 是方程式的解","P.76 方程式圖形上的點；例 6 過 P(2,−1) 求 b；例 7 過原點 c=0；例 8 過兩點求 a、b；自我檢核 1、4。","主題 Ⅱ：PUBG 攻擊路線 3x−4y=−5 是否通過學校 (2, 3)；練習 1–4（ax+3y=9 過 (−4,5)、過原點、與 x 軸／y 軸交點）。","both","兩者都用代入判斷；<b>模組以遊戲情境製造「需要判斷」的動機</b>，課本題型較完整（含過兩點求方程式）。"],
+["兩點決定一直線（畫法）","P.72 主題 2 直接說明「通過相異兩點的直線只有一條」；例 3 畫 2x−y=2 三步驟。","主題 Ⅲ（第 3 節）：從 6 顆黑子逐一拿掉，問「最多拿掉幾顆方向不變？」推出至少保留 2 顆。","md","課本告知規則；<b>模組讓學生推出規則</b>，並避免迷思（三）「直線上只有兩點」。"],
+["與兩軸交點（截距）","例 4（P.73）2x+5y=10 與 x、y 軸交點 (5,0)、(0,2)，並判斷不通過第幾象限；自評 2。","主題 Ⅲ 結論 (2)：找 x=0、y=0 的解最方便，如 (0,3)、(6,0)；主題 Ⅱ 練習 3–4。","both","課本延伸到<b>象限判斷</b>；模組僅作為「最方便的兩個點」。"],
+["y=m 水平線、x=n 鉛垂線","P.74 小翊健走情境 0x+200y=1000 → 寫成 0x+y=5；四步驟畫 y=5、x=3；例 5 y=−3、x=−2；P.75 y=0 是 x 軸、x=0 是 y 軸。","主題 Ⅳ（第 4 節）：翻 (●, 3) 牌卡擺棋，先看見水平線再命名 y=3，再以 0x+y=3 驗證；同法得 x=−4。","both","兩者都用「0x 補項」；<b>課本：情境 → 代數 → 圖；模組：先觀察後驗證</b>（模組自述與課本不同之處）。"],
+["畫出兩個方程式的圖形","例 9（P.80）在同一坐標平面畫 4x=3y、x+3y=10；例 10 畫 x−y=1、2x+3y=12。","主題 Ⅴ（第 5 節）：畫 x−y=1 與 2x+y=5，「只不過是畫兩次」；先問會不會有交點。","both","模組明說只討論<b>相交且一個交點</b>；課本未談平行或重合，範圍相同。"],
+["交點坐標 ＝ 聯立方程式的解（核心）","P.79：L₁ x+3y=5、L₂ 2x−y=3 讀圖得 P(2,1)，說明 P 在兩線上故同為兩式的解；並給雙向敘述（有交點 ⇔ 有一組解）；圖解筆記；重點整理 2。","主題 Ⅴ：兩張解表（x 從 −1 到 4）觀察 y 值變化，兩組解都往 x=2、y=1 靠近；主題 Ⅵ（第 6 節）：加減消去驗證 (2,1) 為聯立解。","both","課本<b>讀圖 → 敘述結論</b>；模組<b>數值逼近 → 臆測 → 代數驗證</b>，且刻意不要求從圖讀精確坐標（畫圖誤差）。"],
+["交點不在格點上","例 9：交點 (2, 8/3) 無法讀圖，必須解聯立；隨堂 y=−x+6、x+2y=8。","主題 Ⅴ 教學注意事項提到畫圖誤差，但無非整數交點的例題。","tb","課本以此<b>說明為何需要代數解</b>；模組刻意停在整數交點。"],
+["先解聯立，再利用解作圖","例 9、例 10 皆「先畫圖、再解聯立確認交點」。","主題 Ⅵ 教師說明與範例：x+2y=1、x−2y=5 先解得 (3,−1)，每條線再找一解即可畫出；練習 3x=6、x−2y=4。","md","<b>模組反向使用</b>結論：把聯立解當成兩直線的共同點來作圖，省一個點。"],
+["交點的應用：圍成區域面積","例 10（P.81）x−y=1、2x+3y=12 與 x 軸圍成三角形面積＝5；隨堂與 y 軸圍成面積；自評 5 三角形 ABC。","無","tb","會考常見題型，<b>模組未處理</b>，補強後需回到課本。"],
+["逆向與多元表徵推理","自我檢核 5：聯立解 (0,1) ⇒ 交點 (0,1)；挑錯題（小妍、小翊、小美）；扉選素養（便利商店 APP 地圖）；一題多解（P.87 以水平線圖解比較 a、b、c、d vs. 代入求值）。","「列表、代數式、圖形」三表徵轉換貫穿全模組（教材分析）；PUBG 地圖情境。","tb","課本有<b>錯例診斷與圖解推理</b>；模組的三表徵轉換體現在活動中，但無獨立評量題。"]
+];
+const tag={both:["t-both","兩者皆有"],tb:["t-tb","課本較深"],md:["t-md","模組較深"]};
+
+document.getElementById('map').innerHTML=rows.map(([c,l,r,k,d],i)=>`<div class="row"><div class="l"><b>課本</b><p>${l}</p></div><div class="c">${i+1}. ${c}<small><span class="tag ${tag[k][0]}">${tag[k][1]}</span></small></div><div class="r"><b>模組</b><p class="${r==='無'?'none':''}">${r==='無'?'未處理':r}</p></div><div class="diff">${d}</div></div>`).join('');
+
+const tb=[["P.67","主題 1：解與坐標點",2],["P.68–71","例 1、問題探索、例 2：圖形是直線",8],["P.72–73","主題 2：兩點畫直線、例 4 截距",5],["P.74–75","y=m、x=n、例 5",5],["P.76–78","圖形上的點：例 6–8",7],["P.79","聯立方程式的幾何意義 (2,1)",4,1],["P.80–81","例 9 非整數交點、例 10 面積",6],["P.82–87","重點整理、自我評量、素養、一題多解",9]];
+const md=[["第 1–2 節","主題 Ⅰ 牌卡找解＋圍棋擺放",6],["第 1–2 節","主題 Ⅱ 解成直線、非解不在線、PUBG",6],["第 3 節","主題 Ⅲ 拿棋子 → 兩點決定直線",5],["第 4 節","主題 Ⅳ 棋子排出水平／鉛垂線",5],["第 5 節","主題 Ⅴ 解表逼近交點 (2,1)",5,1],["第 6 節","主題 Ⅵ 加減消去驗證、先解後畫",5,1]];
+const seq=a=>a.map(([n,t,w,k])=>`<div class="step"><div class="n">${n}</div><div class="b${k?' k':''}" style="width:${Math.min(100,30+w*7.5)}%">${t}</div></div>`).join('');
+document.getElementById('tbseq').innerHTML=seq(tb);
+document.getElementById('mdseq').innerHTML=seq(md);
+
+const mis=[["（一）不了解圖形為直線；把 (3,−2) 拆成 (3,0)、(0,−2) 描點",3,"P.67 圖解筆記；例 1、例 2 描點；問題探索透明片；自我檢核 2（兩軸交點坐標對調）","主題 Ⅰ–Ⅱ 圍棋擺放"],
+["（二）未理解直線上的點即是解",3,"P.76 方程式圖形上的點、例 6–8；自我檢核 1","主題 Ⅱ 換色辨識非解、(−8,7)、PUBG (2,3)"],
+["（三）認為直線上只有兩個點",2,"例 1 表格含分數解（½）可間接反駁；但 P.72「只要找兩組解」的寫法可能強化此迷思","主題 Ⅲ 拿棋子活動；主題 Ⅱ 棋盤外的延伸點與分數點"],
+["（四）把方程式係數當成點坐標",1,"無專門段落；例 6–8「求係數」題型可作為偵測","主題 Ⅱ 練習 1（(−4,5) 與 x=−4、y=5 的表徵互換）"],
+["（五）畫不出 x=c、y=c",3,"P.74–75 0x 補項、例 5；挑錯題小妍（y=2 平行 y 軸？）、小翊（x=5 是一個點？）；自我檢核 3","主題 Ⅳ 先觀察棋子成線再代數驗證"],
+["（六）不了解聯立解即兩直線交點",3,"P.79 雙向敘述、例 9、例 10；自我檢核 5；挑錯題小美；重點整理 2","主題 Ⅴ 解表逼近、主題 Ⅵ 消去法驗證"]];
+const lv={3:["lv3","明確處理"],2:["lv2","部分處理"],1:["lv1","未直接處理"]};
+document.getElementById('mis').innerHTML=mis.map(([m,l,t,d])=>`<tr><td>${m}</td><td><span class="lv ${lv[l][0]}">${lv[l][1]}</span><br>${t}</td><td>${d}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
