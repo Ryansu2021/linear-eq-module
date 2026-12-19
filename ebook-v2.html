@@ -2491,7 +2491,7 @@ function layout(){
     if(fillMode || availW/availH >= 1.15){ pw=availW; if(!fillMode){ pw=Math.min(availW, ph*1.9); window.__nfAsp=pw/ph; } else if(availW/availH >= 1.4){ const A=Math.max(1.4,Math.min(1.9,window.__nfAsp||1.9)); ph=Math.min(ph, pw/A); } }   /* 12/19 滿版沿用一般模式的長寬比，斷行一致 */   // 橫式寬頁
     else { pw=Math.min(availW, ph*0.82); ph=Math.min(ph, pw/0.62); }
   } else {
-    pw = fillMode ? availW/2 : Math.min(availW/2, ph*0.92);
+    if(!fillMode){ pw=Math.min(availW/2, ph*0.92); window.__nfAspD=pw/ph; } else { pw=availW/2; const A=Math.max(.6,Math.min(.92,window.__nfAspD||.92)); if(pw/ph<A) ph=pw/A; else pw=ph*A; }   /* 12/19 雙頁滿版沿用一般模式的長寬比，斷行一致 */
   }
   if(window.__AUDASP && single){ const A=window.__AUDASP; if(pw/ph > A) pw=ph*A; else ph=pw/A; }   /* v1.6：連上投影視窗時用投影機的長寬比，兩邊版面一致 */
   pw=Math.floor(pw); ph=Math.floor(ph);
