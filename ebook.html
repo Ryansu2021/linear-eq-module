@@ -3085,7 +3085,7 @@ ${css}
   }
   /* 封面自動調字級：先放大，超出版面才縮小（直式、跨頁、16:9 都一樣滿） */
   function fitCover(el){ const c=el.querySelector('.cvx>.cvi'); if(!c) return; const box=c.parentNode;
-    const over=()=>c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1||[...c.querySelectorAll('.blk,.oth,.cols,.foot,.txt,.side,.info,.card,.ftop,.lbd,.L')].some(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1)
+    const over=()=>c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1||[...c.querySelectorAll('.blk,.oth,.cols,.foot,.txt,.side,.info,.card,.ftop,.lbd,.L')].some(x=>x.scrollHeight>x.clientHeight+8||x.scrollWidth>x.clientWidth+8)
       ||(()=>{ const h=c.querySelector('.vt h1'); if(!h) return false; const fs=parseFloat(getComputedStyle(h).fontSize); return h.getBoundingClientRect().width>fs*1.9; })();
     box.style.setProperty('--tls',1);
     for(const k of [1.3,1.2,1.1,1,.92,.85,.78,.7,.62]){ box.style.setProperty('--cvs',k); if(!over()) break; }
